@@ -1,0 +1,6 @@
+{
+  "name": "Airlogic Aviation",
+  "description": "Private jet charter, helicopter charter, air ambulance, and aircraft leasing & sales across India. Flown with care. Planned with honesty.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
