@@ -185,30 +185,36 @@ const SAFETY_CHECKLIST = [
   },
 ];
 
-const TEAM_PLACEHOLDERS = [
+const TEAM_MEMBERS = [
   {
-    id: 'team-1',
+    id: 'capt-manish-dhiman',
     seatCode: 'SEAT 01A',
-    slotLabel: '[TEAM PHOTO SLOT 01]',
-    name: '[Team Member Name]',
-    role: '[Founder / Flight Operations]',
-    bio: '[ADD VERIFIED BIO] — Replace with a short 1–2 line summary covering aviation experience and operational role.',
+    name: 'Capt. Manish Dhiman',
+    role: 'Founder & Commercial Pilot',
+    photo: REAL_PHOTOS.founderPortrait,
+    photoAlt: 'Portrait of Capt. Manish Dhiman, Founder of Airlogic Aviation',
+    objectPosition: '50% 18%',
+    bio: 'Commercial pilot type-rated on King Air & Airbus A320. Leads Airlogic Aviation’s charter and medical flight operations from New Delhi with a safety-first approach.',
   },
   {
-    id: 'team-2',
+    id: 'dr-anand-kaler',
     seatCode: 'SEAT 02A',
-    slotLabel: '[TEAM PHOTO SLOT 02]',
-    name: '[Team Member Name]',
-    role: '[Charter & Client Desk Lead]',
-    bio: '[ADD VERIFIED BIO] — Replace with a short 1–2 line summary covering charter quoting, scheduling, and client care.',
+    name: 'Dr. Anand Kaler',
+    role: 'Critical Care Physician',
+    photo: '/assets/team-dr-anand-kaler.webp',
+    photoAlt: 'Portrait of Dr. Anand Kaler, Critical Care Physician at Airlogic Aviation',
+    objectPosition: '76% 18%',
+    bio: 'MBBS, ICU intensivist with 150+ air ambulance flights. Manages the patient’s ICU care through the whole journey.',
   },
   {
-    id: 'team-3',
+    id: 'ankur-emt',
     seatCode: 'SEAT 03A',
-    slotLabel: '[TEAM PHOTO SLOT 03]',
-    name: '[Team Member Name]',
-    role: '[Air Ambulance / Permits Desk]',
-    bio: '[ADD VERIFIED BIO] — Replace with a short 1–2 line summary covering ICU transfers, clearances, and ground handling.',
+    name: 'Ankur',
+    role: 'EMT-Paramedic',
+    photo: '/assets/team-ankur.webp',
+    photoAlt: 'Portrait of Ankur, EMT-Paramedic at Airlogic Aviation',
+    objectPosition: '50% 18%',
+    bio: 'Patient loading, monitoring, oxygen, and ventilator support throughout the flight.',
   },
 ];
 
@@ -1311,7 +1317,7 @@ export function AboutUsPage({ onNavigateHome }: AboutUsPageProps) {
         </div>
       </section>
 
-      {/* BLOCK 8: Team — 3 Cabin-Window Placeholder Cards (Zero Invented Bios) */}
+      {/* BLOCK 8: Team — Leadership & Air Ambulance Medical Crew */}
       <section className="py-14 sm:py-20 bg-[#FFF6EC]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -1322,35 +1328,40 @@ export function AboutUsPage({ onNavigateHome }: AboutUsPageProps) {
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-[#5B3A47] max-w-md">
-              Replace these three placeholder cards with verified team portraits, names, and designations.
+              Pilot-led leadership paired with experienced ICU physicians and paramedics on medical flights.
             </p>
           </div>
 
           <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
-            {TEAM_PLACEHOLDERS.map((member) => (
+            {TEAM_MEMBERS.map((member) => (
               <article
                 key={member.id}
-                className="group rounded-3xl bg-white border border-[#F0D6E0] p-6 flex flex-col items-center text-center hover:-translate-y-1 hover:border-[#C2185B]/45 hover:shadow-xl transition-all duration-300"
+                className="group rounded-3xl bg-white border border-[#F0D6E0] p-6 sm:p-7 flex flex-col items-center text-center hover:-translate-y-1 hover:border-[#C2185B]/45 hover:shadow-xl transition-all duration-300"
               >
-                <div className="relative w-36 h-44 rounded-[999px] p-1.5 bg-gradient-to-b from-[#F2B72A]/60 via-[#C2185B]/50 to-[#3A0A1E]/40">
-                  <div className="w-full h-full rounded-[999px] bg-[#3A0A1E] flex flex-col items-center justify-center p-4 text-[#F0C5D6]">
+                <div className="relative w-40 h-48 rounded-[999px] p-1.5 bg-gradient-to-b from-[#F2B72A]/80 via-[#C2185B]/65 to-[#3A0A1E]/50 shadow-md">
+                  <div className="w-full h-full rounded-[999px] bg-[#3A0A1E] overflow-hidden relative flex items-center justify-center">
                     <UserRound
-                      className="w-10 h-10 text-[#F2B72A] group-hover:scale-110 transition-transform"
+                      className="w-10 h-10 text-[#F2B72A]/60 absolute"
                       aria-hidden="true"
                     />
-                    <span className="mt-2 text-[10px] font-extrabold text-[#FFD25A] tracking-wider uppercase leading-tight">
-                      {member.slotLabel}
-                    </span>
+                    <img
+                      src={member.photo}
+                      alt={member.photoAlt}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      style={{ objectPosition: member.objectPosition }}
+                      className="relative z-10 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
                   </div>
                 </div>
 
                 <p className="mt-4 text-[11px] font-extrabold text-[#C2185B]/75 tracking-widest uppercase tabular-nums">
                   {member.seatCode}
                 </p>
-                <h3 className="mt-1 font-heading text-lg font-extrabold text-[#3A0A1E]">
+                <h3 className="mt-1 font-heading text-xl font-extrabold text-[#3A0A1E]">
                   {member.name}
                 </h3>
-                <p className="text-xs font-bold text-[#C2185B] mt-0.5">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#C2185B] mt-1">
                   {member.role}
                 </p>
                 <p className="mt-3 text-sm text-[#5B3A47] leading-relaxed">
