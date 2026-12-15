@@ -13,16 +13,39 @@ import { AirplaneCursor } from './components/AirplaneCursor';
 import { AboutUsPage } from './components/AboutUsPage';
 import type { PopularRoute } from './data/airlogicData';
 
-function getInitialPage(): ActivePage {
-  if (typeof window === 'undefined') return 'home';
-  return window.location.hash === '#about-us' ? 'about' : 'home';
+const PAGE_META: Record<ActivePage, { title: string; description: string }> = {
+  home: {
+    title:
+      'Airlogic Aviation | Private Jet, Helicopter & Air Ambulance Charter in India',
+    description:
+      'Flown with care. Planned with honesty. Book private jet charters, wedding & Chardham helicopter charters, 24/7 ICU air ambulances, and aircraft leasing & sales across India with one clear written quote.',
+  },
+  about: {
+    title:
+      'About Us | Airlogic Aviation — Private Jet, Helicopter & Air Ambulance Charter India',
+    description:
+      'Learn about Airlogic Aviation Solutions Pvt Ltd in New Delhi—our safety and compliance standards, clear written quote promise, licensed operators, and 24/7 WhatsApp flight desk.',
+  },
+};
+
+function isAboutLocation(): boolean {
+  if (typeof window === 'undefined') return false;
+  const path = window.location.pathname.toLowerCase();
+  const hash = window.location.hash.toLowerCase();
+  return (
+    path === '/about-us' ||
+    path === '/about-us/' ||
+    hash === '#about-us'
+  );
 }
 
 /**
- * Airlogic Aviation — Home & Dedicated About Us Pages
+ * Airlogic Aviation — Home (/) & Dedicated About Us (/about-us/) Pages
  */
 export default function App() {
-  const [activePage, setActivePage] = useState<ActivePage>(getInitialPage);
+  const [activePage, setActivePage] = useState<ActivePage>(() =>
+    isAboutLocation() ? 'about' : 'home'
+  );
   const [enquiry, setEnquiry] = useState<QuickEnquiryState>({
     from: '',
     to: '',
@@ -33,6 +56,23 @@ export default function App() {
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
 
   const fromInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Sync document title and meta description per route (/ vs /about-us/)
+  useEffect(() => {
+    const meta = PAGE_META[activePage];
+    document.title = meta.title;
+
+    const setMetaTag = (selector: string, content: string) => {
+      const el = document.querySelector<HTMLMetaElement>(selector);
+      if (el) el.content = content;
+    };
+
+    setMetaTag('meta[name="description"]', meta.description);
+    setMetaTag('meta[property="og:title"]', meta.title);
+    setMetaTag('meta[property="og:description"]', meta.description);
+    setMetaTag('meta[name="twitter:title"]', meta.title);
+    setMetaTag('meta[name="twitter:description"]', meta.description);
+  }, [activePage]);
 
   useEffect(() => {
     const handleQuotaExceeded = () => {
@@ -45,15 +85,15 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const syncFromHash = () => {
-      if (window.location.hash === '#about-us') {
-        setActivePage('about');
-      } else {
-        setActivePage('home');
-      }
+    const syncRoute = () => {
+      setActivePage(isAboutLocation() ? 'about' : 'home');
     };
-    window.addEventListener('hashchange', syncFromHash);
-    return () => window.removeEventListener('hashchange', syncFromHash);
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener('hashchange', syncRoute);
+    };
   }, []);
 
   const scrollToSection = useCallback((sectionId?: string) => {
@@ -79,8 +119,8 @@ export default function App() {
     (page: ActivePage, sectionId?: string) => {
       if (page === 'about') {
         setActivePage('about');
-        if (window.location.hash !== '#about-us') {
-          window.history.pushState(null, '', '#about-us');
+        if (window.location.pathname !== '/about-us/') {
+          window.history.pushState(null, '', '/about-us/');
         }
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
@@ -88,13 +128,13 @@ export default function App() {
 
       const wasAbout = activePage === 'about';
       setActivePage('home');
-      const targetHash = sectionId && sectionId !== 'home' ? `#${sectionId}` : '';
-      if (window.location.hash !== targetHash) {
-        window.history.pushState(null, '', targetHash || window.location.pathname);
+      const targetUrl =
+        sectionId && sectionId !== 'home' ? `/#${sectionId}` : '/';
+      if (`${window.location.pathname}${window.location.hash}` !== targetUrl) {
+        window.history.pushState(null, '', targetUrl);
       }
 
       if (wasAbout) {
-        // Allow Home DOM to mount before smoothly scrolling to target section
         window.setTimeout(() => {
           scrollToSection(sectionId);
         }, 60);

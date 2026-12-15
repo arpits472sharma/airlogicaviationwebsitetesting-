@@ -153,18 +153,29 @@ export function FooterAndFloating({ onNavigate }: FooterAndFloatingProps) {
                 Explore
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm">
-                {FOOTER_EXPLORE_LINKS.map((item) => (
-                  <li key={item.label}>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(item.page, item.sectionId)}
-                      className="group inline-flex items-center gap-2.5 hover:text-[#F2B72A] transition-colors py-0.5 text-left cursor-pointer"
-                    >
-                      <MiniPlaneBullet />
-                      <span>{item.label}</span>
-                    </button>
-                  </li>
-                ))}
+                {FOOTER_EXPLORE_LINKS.map((item) => {
+                  const href =
+                    item.page === 'about'
+                      ? '/about-us/'
+                      : item.sectionId && item.sectionId !== 'home'
+                      ? `/#${item.sectionId}`
+                      : '/';
+                  return (
+                    <li key={item.label}>
+                      <a
+                        href={href}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigate(item.page, item.sectionId);
+                        }}
+                        className="group inline-flex items-center gap-2.5 hover:text-[#F2B72A] transition-colors py-0.5 text-left"
+                      >
+                        <MiniPlaneBullet />
+                        <span>{item.label}</span>
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
 

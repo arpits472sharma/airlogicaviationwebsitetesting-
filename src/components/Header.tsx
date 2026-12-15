@@ -103,29 +103,35 @@ export function Header({ activePage, onNavigate, onJumpToQuote }: HeaderProps) {
             aria-label="Primary Navigation"
             className="hidden lg:flex items-center gap-6 text-sm font-semibold text-[#FFF6EC]"
           >
-            <button
-              type="button"
-              onClick={() => go('home', 'home')}
-              className={`hover:text-[#F2B72A] transition-colors whitespace-nowrap shrink-0 py-2 cursor-pointer border-b-2 ${
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                go('home', 'home');
+              }}
+              className={`hover:text-[#F2B72A] transition-colors whitespace-nowrap shrink-0 py-2 border-b-2 ${
                 activePage === 'home'
                   ? 'text-[#F2B72A] border-[#F2B72A]'
                   : 'border-transparent'
               }`}
             >
               Home
-            </button>
+            </a>
 
-            <button
-              type="button"
-              onClick={() => go('about')}
-              className={`hover:text-[#F2B72A] transition-colors whitespace-nowrap shrink-0 py-2 cursor-pointer border-b-2 ${
+            <a
+              href="/about-us/"
+              onClick={(e) => {
+                e.preventDefault();
+                go('about');
+              }}
+              className={`hover:text-[#F2B72A] transition-colors whitespace-nowrap shrink-0 py-2 border-b-2 ${
                 activePage === 'about'
                   ? 'text-[#F2B72A] border-[#F2B72A]'
                   : 'border-transparent'
               }`}
             >
               About Us
-            </button>
+            </a>
 
             <div className="relative" ref={dropdownRef}>
               <button
@@ -220,24 +226,30 @@ export function Header({ activePage, onNavigate, onJumpToQuote }: HeaderProps) {
             aria-label="Mobile Navigation"
             className="lg:hidden border-t border-white/15 bg-[#2C0716] px-4 py-4 space-y-1 shadow-2xl max-h-[75vh] overflow-y-auto"
           >
-            <button
-              type="button"
-              onClick={() => go('home', 'home')}
-              className={`w-full text-left block min-h-[44px] px-3 rounded-xl text-base font-semibold hover:bg-[#6B0D32] cursor-pointer ${
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                go('home', 'home');
+              }}
+              className={`w-full text-left block min-h-[44px] leading-[44px] px-3 rounded-xl text-base font-semibold hover:bg-[#6B0D32] ${
                 activePage === 'home' ? 'text-[#F2B72A]' : 'text-[#FFF6EC]'
               }`}
             >
               Home
-            </button>
-            <button
-              type="button"
-              onClick={() => go('about')}
-              className={`w-full text-left block min-h-[44px] px-3 rounded-xl text-base font-semibold hover:bg-[#6B0D32] cursor-pointer ${
+            </a>
+            <a
+              href="/about-us/"
+              onClick={(e) => {
+                e.preventDefault();
+                go('about');
+              }}
+              className={`w-full text-left block min-h-[44px] leading-[44px] px-3 rounded-xl text-base font-semibold hover:bg-[#6B0D32] ${
                 activePage === 'about' ? 'text-[#F2B72A]' : 'text-[#FFF6EC]'
               }`}
             >
               About Us
-            </button>
+            </a>
 
             <div>
               <button
