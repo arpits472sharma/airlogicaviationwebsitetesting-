@@ -202,6 +202,32 @@
   animation: planeBob 1.8s ease-in-out infinite;
 }
 
+/* Lightweight CSS flight-path glide for About Us timeline & banner */
+@keyframes glideHorizontal {
+  0% {
+    transform: translateX(0%) translateY(0px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(48%) translateY(-4px);
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(94%) translateY(0px);
+    opacity: 0;
+  }
+}
+
+.animate-glide-track {
+  animation: glideHorizontal 6.5s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
