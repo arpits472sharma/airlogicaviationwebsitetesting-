@@ -776,3 +776,233 @@ export const FAQ_ITEMS: FaqItem[] = [
       'We guide buyers, sellers, and corporate lessees with honest market pricing, aircraft shortlisting, technical and regulatory documentation coordination, inspection scheduling, and smooth handover.',
   },
 ];
+
+export type OfferedServiceIcon =
+  | 'jet'
+  | 'helicopter'
+  | 'pilgrimage'
+  | 'ambulance'
+  | 'cargo'
+  | 'ground'
+  | 'management'
+  | 'permits'
+  | 'consultancy'
+  | 'sales'
+  | 'leasing'
+  | 'inspection';
+
+export interface OfferedService {
+  id: string;
+  title: string;
+  description: string;
+  highlights: string[];
+  imageUrl: string;
+  imageAlt: string;
+  icon: OfferedServiceIcon;
+  fallbackType: 'jet' | 'helicopter' | 'ambulance' | 'leasing';
+  whatsappPrefill: string;
+  dedicatedHref?: string;
+}
+
+/**
+ * Full 12-Service Catalog for the "What We Offer" Showcase
+ */
+export const OFFERED_SERVICES: OfferedService[] = [
+  {
+    id: 'offer-private-jet',
+    title: 'Private Jet Charter',
+    description:
+      'On-demand light, midsize, and heavy private jets for business travel, family trips, and multi-city same-day itineraries across India.',
+    highlights: [
+      'Direct metro and regional airport access with private terminal handling',
+      'Multi-city same-day tours, corporate boards, and last-minute departures',
+      'One all-inclusive written quote with flying hours, airport fees, and GST',
+    ],
+    imageUrl: REAL_PHOTOS.heroApronBlueHour,
+    imageAlt: 'Airlogic private jet charter aircraft parked on airport apron at dusk',
+    icon: 'jet',
+    fallbackType: 'jet',
+    whatsappPrefill: 'Hi Airlogic, PRIVATE JET CHARTER. Date: · From: · To: · Flyers:',
+  },
+  {
+    id: 'offer-helicopter-service',
+    title: 'Helicopter Service',
+    description:
+      'Private single and twin-engine helicopter charters for weddings, baraat entries, weekend retreats, corporate site visits, and aerial shoots.',
+    highlights: [
+      'Wedding entries, vidaai, flower showers, and VIP guest transfers',
+      'Industrial site visits, weekend escapes, and aerial cinematography',
+      'Full helipad inspection and local district clearance guidance (share date 15 days ahead)',
+    ],
+    imageUrl: REAL_PHOTOS.weddingBell407,
+    imageAlt: 'Airlogic Bell 407 helicopter ready for wedding and VIP charter service',
+    icon: 'helicopter',
+    fallbackType: 'helicopter',
+    whatsappPrefill: 'Hi Airlogic, HELICOPTER SERVICE. Occasion: · Date: · City: · Flyers:',
+    dedicatedHref: '/helicopter-charter/',
+  },
+  {
+    id: 'offer-pilgrimage-charter',
+    title: 'Pilgrimage Charter',
+    description:
+      'Well-planned helicopter and jet charters for Chardham Yatra (Kedarnath, Badrinath, Gangotri, Yamunotri), Shirdi, and sacred temples.',
+    highlights: [
+      'Structured Chardham & Do-Dham helicopter itineraries ex-Dehradun',
+      'Elder-friendly ground assistance and realistic mountain weather planning',
+      'Clear soft-baggage limits and transparent rescheduling terms',
+    ],
+    imageUrl: REAL_PHOTOS.chardhamTempleHeli,
+    imageAlt: 'Airlogic helicopter operating over Himalayan temple pilgrimage route',
+    icon: 'pilgrimage',
+    fallbackType: 'helicopter',
+    whatsappPrefill: 'Hi Airlogic, PILGRIMAGE CHARTER. Shrines: · Date: · Flyers:',
+    dedicatedHref: '/helicopter-charter/',
+  },
+  {
+    id: 'offer-air-ambulance',
+    title: 'Air Ambulance',
+    description:
+      '24/7 emergency ICU-equipped medical aircraft with onboard critical-care doctors, paramedics, and bed-to-bed hospital coordination.',
+    highlights: [
+      'Ventilator, cardiac monitor, infusion pumps, and medical oxygen onboard',
+      'Experienced ICU doctor and paramedic team accompanying the patient',
+      'Complete bed-to-bed ground ambulance coordination at both hospitals',
+    ],
+    imageUrl: REAL_PHOTOS.heroAirAmbulanceDusk,
+    imageAlt: 'Airlogic ICU Air Ambulance aircraft prepared for medical transfer',
+    icon: 'ambulance',
+    fallbackType: 'ambulance',
+    whatsappPrefill: 'Hi Airlogic, AIR AMBULANCE (URGENT). From: · To: · Patient Details:',
+  },
+  {
+    id: 'offer-air-cargo',
+    title: 'Air Cargo',
+    description:
+      'Time-critical dedicated air cargo charters for urgent industrial equipment, pharma shipments, high-value goods, and AOG spares.',
+    highlights: [
+      'Rapid charter sourcing for urgent, fragile, or time-sensitive freight',
+      'Dedicated airport ramp coordination and priority loading supervision',
+      'Clear routing timelines across domestic and regional cargo hubs',
+    ],
+    imageUrl: REAL_PHOTOS.aircraftRamp,
+    imageAlt: 'Airlogic charter aircraft positioned on ramp for urgent air cargo mission',
+    icon: 'cargo',
+    fallbackType: 'jet',
+    whatsappPrefill: 'Hi Airlogic, AIR CARGO CHARTER. Route: · Weight/Dimensions: · Date:',
+  },
+  {
+    id: 'offer-ground-handling',
+    title: 'Ground Handling',
+    description:
+      'End-to-end ramp supervision, VIP passenger facilitation, crew support, fueling coordination, and tarmac transfers across Indian airports.',
+    highlights: [
+      'Seamless FBO and private terminal VIP passenger & baggage assistance',
+      'Fueling, GPU, catering, and tarmac car coordination for visiting crews',
+      'Reliable local airport liaison at metro and regional non-scheduled strips',
+    ],
+    imageUrl: REAL_PHOTOS.teamAndAircraft,
+    imageAlt: 'Airlogic flight operations and ground handling team beside charter aircraft',
+    icon: 'ground',
+    fallbackType: 'leasing',
+    whatsappPrefill: 'Hi Airlogic, GROUND HANDLING. Airport(s): · Aircraft Type: · Date:',
+  },
+  {
+    id: 'offer-aircraft-management',
+    title: 'Aircraft Management',
+    description:
+      'Turnkey operational management for private aircraft owners covering crew rostering, CAMO oversight, dispatch, and cost reporting.',
+    highlights: [
+      'Complete flight dispatch, crew recruitment, training, and scheduling',
+      'Maintenance planning, hangerage coordination, and DGCA compliance tracking',
+      'Transparent monthly operating statements with optional charter revenue offset',
+    ],
+    imageUrl: REAL_PHOTOS.aircraftCrewVerified,
+    imageAlt: 'Airlogic managed aircraft and licensed flight crew on airport ramp',
+    icon: 'management',
+    fallbackType: 'leasing',
+    whatsappPrefill: 'Hi Airlogic, AIRCRAFT MANAGEMENT. Aircraft Model: · Base City:',
+  },
+  {
+    id: 'offer-landing-overfly-permits',
+    title: 'Landing & Overfly Permits',
+    description:
+      'Fast, accurate flight clearances, airport slots, parking approvals, and domestic/international landing and overfly permits.',
+    highlights: [
+      'Prompt processing of DGCA non-scheduled landing and overfly clearances',
+      'Airport slot allocation, watch-hour extensions, and temporary helipad permissions',
+      '24/7 permit desk handling urgent route revisions and diplomatic clearances',
+    ],
+    imageUrl: REAL_PHOTOS.heliEventPad,
+    imageAlt: 'Airlogic helicopter cleared for private landing site operations',
+    icon: 'permits',
+    fallbackType: 'helicopter',
+    whatsappPrefill: 'Hi Airlogic, LANDING & OVERFLY PERMITS. Route/Sector: · Aircraft Reg: · Date:',
+  },
+  {
+    id: 'offer-aviation-consultancy',
+    title: 'Aviation Consultancy',
+    description:
+      'Practical, unbiased advisory for corporate flight departments, NSOP setup, helipad planning, fleet selection, and route feasibility.',
+    highlights: [
+      'Honest operating cost modeling, fleet sizing, and mission feasibility studies',
+      'Guidance on helipad specifications, safety compliance, and regulatory filings',
+      'Independent operator audits and charter program structuring for enterprises',
+    ],
+    imageUrl: REAL_PHOTOS.heliSiteVisits,
+    imageAlt: 'Airlogic aviation consultancy and site feasibility helicopter visit',
+    icon: 'consultancy',
+    fallbackType: 'leasing',
+    whatsappPrefill: 'Hi Airlogic, AVIATION CONSULTANCY. Topic/Requirement: · City:',
+  },
+  {
+    id: 'offer-sales-purchase',
+    title: 'Sales & Purchase Of Aircraft',
+    description:
+      'End-to-end transaction support for buying or selling private jets, turboprops, and helicopters with realistic valuation and closing.',
+    highlights: [
+      'Global and Indian off-market aircraft sourcing matched to your mission',
+      'Honest market valuation, LOI structuring, and escrow/closing coordination',
+      'Import/export documentation, deregistration, and smooth delivery handover',
+    ],
+    imageUrl: REAL_PHOTOS.heroHelicopter,
+    imageAlt: 'Private helicopter and charter aircraft acquisition advisory by Airlogic',
+    icon: 'sales',
+    fallbackType: 'leasing',
+    whatsappPrefill: 'Hi Airlogic, SALES & PURCHASE OF AIRCRAFT. Buy/Sell: · Aircraft Category:',
+  },
+  {
+    id: 'offer-leasing-charter',
+    title: 'Leasing Of Jet & Charter Services',
+    description:
+      'Flexible dry, wet, and damp leasing solutions alongside recurring corporate block-hour charter programs tailored to annual flying needs.',
+    highlights: [
+      'Dry and wet lease structuring for jets, turboprops, and helicopters',
+      'Dedicated corporate block-hour charter agreements with predictable rates',
+      'Regulatory lease approvals, crew provisioning, and entry-into-service support',
+    ],
+    imageUrl: REAL_PHOTOS.heliWeekends,
+    imageAlt: 'Leased charter aircraft and helicopter ready on regional landing pad',
+    icon: 'leasing',
+    fallbackType: 'jet',
+    whatsappPrefill:
+      'Hi Airlogic, LEASING OF JET & CHARTER SERVICES. Lease Type: · Estimated Hours:',
+  },
+  {
+    id: 'offer-pre-purchase-inspection',
+    title: 'Pre-Purchase Inspection Of Aircraft',
+    description:
+      'Thorough technical pre-purchase inspections, logbook audits, borescope reviews, and physical airframe assessments before you commit.',
+    highlights: [
+      'Complete airframe, engine, avionics, and component status logbook verification',
+      'Independent physical inspection oversight at approved MRO facilities',
+      'Clear snag list, valuation adjustment inputs, and airworthiness readiness report',
+    ],
+    imageUrl: REAL_PHOTOS.icuInterior,
+    imageAlt: 'Technical interior and airframe inspection of twin-engine aircraft',
+    icon: 'inspection',
+    fallbackType: 'leasing',
+    whatsappPrefill:
+      'Hi Airlogic, PRE-PURCHASE INSPECTION OF AIRCRAFT. Aircraft Model: · Location:',
+  },
+];
+

@@ -1,7 +1,6 @@
-import { ArrowRight, CheckCheck, MessageCircle, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
 import {
   BRAND,
-  HOW_IT_WORKS_STEPS,
   REAL_PHOTOS,
   WHO_WE_FLY,
   WHY_AIRLOGIC,
@@ -9,12 +8,9 @@ import {
 } from '../data/airlogicData';
 import { RealPhoto } from './AircraftVectors';
 import { AnimatedStepNumber } from './AnimatedNumbers';
+import { WhatWeOfferSection } from './WhatWeOfferSection';
 
 export function TrustAndProcess() {
-  const processWhatsApp = buildWhatsAppUrl(
-    'Hi Airlogic, CHARTER. Date: · From: · To: · Flyers:'
-  );
-
   return (
     <>
       {/* BLOCK 5: Who We Fly */}
@@ -158,139 +154,8 @@ export function TrustAndProcess() {
         </div>
       </section>
 
-      {/* BLOCK 7: How It Works (5 WhatsApp Steps + Chat Mockup) */}
-      <section
-        id="how-it-works"
-        className="scroll-mt-20 py-16 sm:py-24 bg-[#F9E8EF] border-y border-[#F0D6E0]"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="text-sm font-extrabold text-[#C2185B]">How it works</p>
-            <h2 className="mt-2 font-display-caps text-3xl sm:text-5xl text-[#3A0A1E] leading-[1.05]">
-              Five steps. All on WhatsApp.
-            </h2>
-            <p className="mt-3 text-base text-[#5B3A47] leading-relaxed">
-              No long forms or call-centre transfers. Message our flight desk directly and keep your quote, schedule, and crew details in one thread.
-            </p>
-          </div>
-
-          <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <ol className="relative lg:col-span-7 space-y-3.5">
-              {/* Subtle vertical dashed flight track behind step numbers */}
-              <div
-                aria-hidden="true"
-                className="hidden sm:block absolute left-[43px] top-10 bottom-10 w-px border-l-2 border-dashed border-[#C2185B]/30 pointer-events-none"
-              />
-              {HOW_IT_WORKS_STEPS.map((item, idx) => (
-                <li
-                  key={item.step}
-                  className="group relative flex items-start gap-4 rounded-2xl bg-white border border-[#F0D6E0] p-5 hover:border-[#C2185B]/45 hover:shadow-md transition-all"
-                >
-                  <AnimatedStepNumber
-                    value={item.step}
-                    delayMs={idx * 105}
-                    variant="rani"
-                  />
-                  <div>
-                    <h3 className="font-heading text-lg font-extrabold text-[#3A0A1E]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1 text-sm text-[#5B3A47] leading-relaxed">
-                      {item.description}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-
-            {/* WhatsApp Thread Preview */}
-            <div className="lg:col-span-5">
-              <div className="rounded-3xl overflow-hidden border border-[#F0D6E0] bg-white shadow-xl shadow-[#3A0A1E]/10">
-                <div className="bg-[#3A0A1E] text-white px-5 py-4 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#F2B72A] text-[#3A0A1E] font-display-caps text-base flex items-center justify-center shrink-0">
-                      AA
-                    </div>
-                    <div>
-                      <p className="font-heading text-sm font-bold leading-tight">
-                        Airlogic Flight Desk
-                      </p>
-                      <p className="text-xs text-[#F0C5D6] tabular-nums">
-                        {BRAND.whatsappDisplay} · 24/7 Desk
-                      </p>
-                    </div>
-                  </div>
-                  <ShieldCheck className="w-5 h-5 text-[#F2B72A] shrink-0" aria-hidden="true" />
-                </div>
-
-                <div className="bg-[#ECE5DD] p-4 sm:p-5 space-y-3.5 text-sm">
-                  <div className="ml-auto max-w-[88%] rounded-2xl rounded-tr-none bg-[#DCF8C6] text-[#1D1D1D] p-3.5 shadow-xs">
-                    <p className="leading-snug">
-                      Hi Airlogic, CHARTER. Date: 18 Nov · From: Delhi · To: Udaipur (same-day return) · Flyers: 6
-                    </p>
-                    <p className="mt-1.5 text-[11px] text-slate-600 flex items-center justify-end gap-1 tabular-nums">
-                      <span>10:12 AM</span>
-                      <CheckCheck className="w-3.5 h-3.5 text-[#075E54]" aria-hidden="true" />
-                    </p>
-                  </div>
-
-                  <div className="mr-auto max-w-[92%] rounded-2xl rounded-tl-none bg-white text-[#1D1D1D] p-3.5 shadow-xs">
-                    <p className="font-bold text-[#3A0A1E] text-xs mb-1">
-                      Airlogic Flight Desk
-                    </p>
-                    <p className="leading-snug text-[#4A2A37]">
-                      Thank you. Checking licensed 6-seat light jet &amp; turboprop availability ex-Delhi now. Sending one written quote shortly.
-                    </p>
-                    <p className="mt-1.5 text-[11px] text-slate-500 text-right tabular-nums">
-                      10:15 AM
-                    </p>
-                  </div>
-
-                  <div className="mr-auto max-w-[92%] rounded-2xl rounded-tl-none bg-white text-[#1D1D1D] p-3.5 shadow-xs">
-                    <p className="font-bold text-[#3A0A1E] text-xs mb-1">
-                      Written Quote · Delhi ↔ Udaipur
-                    </p>
-                    <ul className="text-xs text-[#4A2A37] space-y-1">
-                      <li>• Aircraft: 6-seat Light Jet (licensed operator)</li>
-                      <li>• Flight time: ~1 hr 10 min each way</li>
-                      <li>• Includes: Flying hrs, airport handling, standby &amp; GST</li>
-                      <li>• Total all-in: Shared clearly in written PDF</li>
-                    </ul>
-                    <p className="mt-1.5 text-[11px] text-slate-500 text-right tabular-nums">
-                      10:28 AM
-                    </p>
-                  </div>
-
-                  <div className="ml-auto max-w-[82%] rounded-2xl rounded-tr-none bg-[#DCF8C6] text-[#1D1D1D] p-3 shadow-xs">
-                    <p className="leading-snug">
-                      Clear and honest. Confirmed—sharing passenger IDs now.
-                    </p>
-                    <p className="mt-1 text-[11px] text-slate-600 flex items-center justify-end gap-1 tabular-nums">
-                      <span>10:34 AM</span>
-                      <CheckCheck className="w-3.5 h-3.5 text-[#075E54]" aria-hidden="true" />
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-4 bg-white border-t border-[#F0D6E0]">
-                  <a
-                    href={processWhatsApp}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-[#178545] text-white text-sm font-bold hover:bg-[#136E39] transition-colors"
-                  >
-                    <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>Message Airlogic on WhatsApp</span>
-                  </a>
-                  <p className="mt-2.5 text-xs text-[#5B3A47] text-center">
-                    Helicopter charters: {BRAND.helicopterNotice}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* BLOCK 7: What We Offer — All 12 Aviation Services with Hover Icon Color-Flip Animation */}
+      <WhatWeOfferSection />
     </>
   );
 }

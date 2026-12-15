@@ -1,21 +1,22 @@
 import { useState, useRef, useEffect } from 'react';
 import { Phone, MessageCircle, ChevronDown, Menu, X } from 'lucide-react';
-import { BRAND, buildWhatsAppUrl } from '../data/airlogicData';
+import { BRAND, OFFERED_SERVICES, buildWhatsAppUrl } from '../data/airlogicData';
 import { BrandLogo } from './AircraftVectors';
 
+export type ActivePage = 'home' | 'about';
+
 interface HeaderProps {
+  activePage: ActivePage;
+  onNavigate: (page: ActivePage, sectionId?: string) => void;
   onJumpToQuote: () => void;
 }
 
-const SERVICE_MENU_ITEMS = [
-  { label: 'Private Jet Charter', href: '#services' },
-  { label: 'Helicopter Charter', href: '/helicopter-charter/' },
-  { label: 'Air Ambulance (24/7)', href: '#services' },
-  { label: 'Aircraft Leasing & Sales', href: '#services' },
-  { label: 'Weddings, Chardham & Politicians', href: '#special-services' },
-];
+const SERVICE_MENU_ITEMS = OFFERED_SERVICES.map((service) => ({
+  label: service.title,
+  sectionId: service.id,
+}));
 
-export function Header({ onJumpToQuote }: HeaderProps) {
+export function Header({ activePage, onNavigate, onJumpToQuote }: HeaderProps) {
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
@@ -44,6 +45,12 @@ export function Header({ onJumpToQuote }: HeaderProps) {
   const topBarWhatsApp = buildWhatsAppUrl(
     'Hi Airlogic, CHARTER. Date: · From: · To: · Flyers:'
   );
+
+  const go = (page: ActivePage, sectionId?: string) => {
+    setServicesOpen(false);
+    setMobileOpen(false);
+    onNavigate(page, sectionId);
+  };
 
   return (
     <>
@@ -82,6 +89,10 @@ export function Header({ onJumpToQuote }: HeaderProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[74px] flex items-center justify-between gap-6">
           <a
             href="#home"
+            onClick={(e) => {
+              e.preventDefault();
+              go('home', 'home');
+            }}
             aria-label="Airlogic Aviation Home"
             className="inline-flex items-center shrink-0"
           >
@@ -92,12 +103,29 @@ export function Header({ onJumpToQuote }: HeaderProps) {
             aria-label="Primary Navigation"
             className="hidden lg:flex items-center gap-6 text-sm font-semibold text-[#FFF6EC]"
           >
-            <a
-              href="#home"
-              className="hover:text-[#F2B72A] transition-colors whitespace-nowrap shrink-0 py-2"
+            <button
+              type="button"
+              onClick={() => go('home', 'home')}
+              className={`hover:text-[#F2B72A] transition-colors whitespace-nowrap shrink-0 py-2 cursor-pointer border-b-2 ${
+                activePage === 'home'
+                  ? 'text-[#F2B72A] border-[#F2B72A]'
+                  : 'border-transparent'
+              }`}
             >
               Home
-            </a>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => go('about')}
+              className={`hover:text-[#F2B72A] transition-colors whitespace-nowrap shrink-0 py-2 cursor-pointer border-b-2 ${
+                activePage === 'about'
+                  ? 'text-[#F2B72A] border-[#F2B72A]'
+                  : 'border-transparent'
+              }`}
+            >
+              About Us
+            </button>
 
             <div className="relative" ref={dropdownRef}>
               <button
@@ -105,7 +133,7 @@ export function Header({ onJumpToQuote }: HeaderProps) {
                 aria-expanded={servicesOpen}
                 aria-haspopup="true"
                 onClick={() => setServicesOpen((prev) => !prev)}
-                className="inline-flex items-center gap-1 hover:text-[#F2B72A] transition-colors whitespace-nowrap shrink-0 py-2 cursor-pointer"
+                className="inline-flex items-center gap-1 hover:text-[#F2B72A] transition-colors whitespace-nowrap shrink-0 py-2 cursor-pointer border-b-2 border-transparent"
               >
                 <span>Services</span>
                 <ChevronDown
@@ -119,53 +147,51 @@ export function Header({ onJumpToQuote }: HeaderProps) {
               {servicesOpen && (
                 <div
                   role="menu"
-                  className="absolute left-0 top-full mt-2 w-72 rounded-2xl bg-[#2C0716] border border-white/15 shadow-2xl py-2 z-50"
+                  className="absolute left-0 top-full mt-2 w-[540px] rounded-2xl bg-[#2C0716] border border-white/15 shadow-2xl p-2 grid grid-cols-2 gap-1 z-50"
                 >
                   {SERVICE_MENU_ITEMS.map((item) => (
-                    <a
+                    <button
                       key={item.label}
-                      href={item.href}
+                      type="button"
                       role="menuitem"
-                      onClick={() => setServicesOpen(false)}
-                      className="block px-4 py-2.5 text-sm font-medium text-[#FFF6EC] hover:bg-[#6B0D32] hover:text-[#FFD25A] transition-colors"
+                      onClick={() => go('home', item.sectionId)}
+                      className="text-left block px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#FFF6EC] hover:bg-[#6B0D32] hover:text-[#FFD25A] transition-colors leading-snug cursor-pointer"
                     >
                       {item.label}
-                    </a>
+                    </button>
                   ))}
                 </div>
               )}
             </div>
 
-            <a
-              href="#about"
-              className="hover:text-[#F2B72A] transition-colors whitespace-nowrap shrink-0 py-2"
-            >
-              Why Us
-            </a>
-            <a
-              href="#fleet"
-              className="hover:text-[#F2B72A] transition-colors whitespace-nowrap shrink-0 py-2"
+            <button
+              type="button"
+              onClick={() => go('home', 'fleet')}
+              className="hover:text-[#F2B72A] transition-colors whitespace-nowrap shrink-0 py-2 cursor-pointer border-b-2 border-transparent"
             >
               Fleet
-            </a>
-            <a
-              href="#gallery"
-              className="hover:text-[#F2B72A] transition-colors whitespace-nowrap shrink-0 py-2"
+            </button>
+            <button
+              type="button"
+              onClick={() => go('home', 'gallery')}
+              className="hover:text-[#F2B72A] transition-colors whitespace-nowrap shrink-0 py-2 cursor-pointer border-b-2 border-transparent"
             >
               Gallery
-            </a>
-            <a
-              href="#faq"
-              className="hover:text-[#F2B72A] transition-colors whitespace-nowrap shrink-0 py-2"
+            </button>
+            <button
+              type="button"
+              onClick={() => go('home', 'faq')}
+              className="hover:text-[#F2B72A] transition-colors whitespace-nowrap shrink-0 py-2 cursor-pointer border-b-2 border-transparent"
             >
               FAQ
-            </a>
-            <a
-              href="#contact"
-              className="hover:text-[#F2B72A] transition-colors whitespace-nowrap shrink-0 py-2"
+            </button>
+            <button
+              type="button"
+              onClick={() => go('home', 'contact')}
+              className="hover:text-[#F2B72A] transition-colors whitespace-nowrap shrink-0 py-2 cursor-pointer border-b-2 border-transparent"
             >
               Contact
-            </a>
+            </button>
           </nav>
 
           <div className="flex items-center gap-3 shrink-0">
@@ -192,15 +218,26 @@ export function Header({ onJumpToQuote }: HeaderProps) {
         {mobileOpen && (
           <nav
             aria-label="Mobile Navigation"
-            className="lg:hidden border-t border-white/15 bg-[#2C0716] px-4 py-4 space-y-1 shadow-2xl"
+            className="lg:hidden border-t border-white/15 bg-[#2C0716] px-4 py-4 space-y-1 shadow-2xl max-h-[75vh] overflow-y-auto"
           >
-            <a
-              href="#home"
-              onClick={() => setMobileOpen(false)}
-              className="block min-h-[44px] leading-[44px] px-3 rounded-xl text-base font-semibold text-[#FFF6EC] hover:bg-[#6B0D32]"
+            <button
+              type="button"
+              onClick={() => go('home', 'home')}
+              className={`w-full text-left block min-h-[44px] px-3 rounded-xl text-base font-semibold hover:bg-[#6B0D32] cursor-pointer ${
+                activePage === 'home' ? 'text-[#F2B72A]' : 'text-[#FFF6EC]'
+              }`}
             >
               Home
-            </a>
+            </button>
+            <button
+              type="button"
+              onClick={() => go('about')}
+              className={`w-full text-left block min-h-[44px] px-3 rounded-xl text-base font-semibold hover:bg-[#6B0D32] cursor-pointer ${
+                activePage === 'about' ? 'text-[#F2B72A]' : 'text-[#FFF6EC]'
+              }`}
+            >
+              About Us
+            </button>
 
             <div>
               <button
@@ -220,54 +257,47 @@ export function Header({ onJumpToQuote }: HeaderProps) {
               {mobileServicesOpen && (
                 <div className="pl-4 mt-1 space-y-1 ml-3">
                   {SERVICE_MENU_ITEMS.map((item) => (
-                    <a
+                    <button
                       key={item.label}
-                      href={item.href}
-                      onClick={() => setMobileOpen(false)}
-                      className="block min-h-[44px] leading-[44px] px-3 rounded-xl text-sm font-medium text-[#F9E8EF] hover:bg-[#6B0D32] hover:text-[#FFD25A]"
+                      type="button"
+                      onClick={() => go('home', item.sectionId)}
+                      className="w-full text-left block min-h-[42px] px-3 py-2 rounded-xl text-sm font-medium text-[#F9E8EF] hover:bg-[#6B0D32] hover:text-[#FFD25A] cursor-pointer"
                     >
                       {item.label}
-                    </a>
+                    </button>
                   ))}
                 </div>
               )}
             </div>
 
-            <a
-              href="#about"
-              onClick={() => setMobileOpen(false)}
-              className="block min-h-[44px] leading-[44px] px-3 rounded-xl text-base font-semibold text-[#FFF6EC] hover:bg-[#6B0D32]"
-            >
-              Why Us
-            </a>
-            <a
-              href="#fleet"
-              onClick={() => setMobileOpen(false)}
-              className="block min-h-[44px] leading-[44px] px-3 rounded-xl text-base font-semibold text-[#FFF6EC] hover:bg-[#6B0D32]"
+            <button
+              type="button"
+              onClick={() => go('home', 'fleet')}
+              className="w-full text-left block min-h-[44px] px-3 rounded-xl text-base font-semibold text-[#FFF6EC] hover:bg-[#6B0D32] cursor-pointer"
             >
               Fleet
-            </a>
-            <a
-              href="#gallery"
-              onClick={() => setMobileOpen(false)}
-              className="block min-h-[44px] leading-[44px] px-3 rounded-xl text-base font-semibold text-[#FFF6EC] hover:bg-[#6B0D32]"
+            </button>
+            <button
+              type="button"
+              onClick={() => go('home', 'gallery')}
+              className="w-full text-left block min-h-[44px] px-3 rounded-xl text-base font-semibold text-[#FFF6EC] hover:bg-[#6B0D32] cursor-pointer"
             >
               Gallery
-            </a>
-            <a
-              href="#faq"
-              onClick={() => setMobileOpen(false)}
-              className="block min-h-[44px] leading-[44px] px-3 rounded-xl text-base font-semibold text-[#FFF6EC] hover:bg-[#6B0D32]"
+            </button>
+            <button
+              type="button"
+              onClick={() => go('home', 'faq')}
+              className="w-full text-left block min-h-[44px] px-3 rounded-xl text-base font-semibold text-[#FFF6EC] hover:bg-[#6B0D32] cursor-pointer"
             >
               FAQ
-            </a>
-            <a
-              href="#contact"
-              onClick={() => setMobileOpen(false)}
-              className="block min-h-[44px] leading-[44px] px-3 rounded-xl text-base font-semibold text-[#FFF6EC] hover:bg-[#6B0D32]"
+            </button>
+            <button
+              type="button"
+              onClick={() => go('home', 'contact')}
+              className="w-full text-left block min-h-[44px] px-3 rounded-xl text-base font-semibold text-[#FFF6EC] hover:bg-[#6B0D32] cursor-pointer"
             >
               Contact
-            </a>
+            </button>
           </nav>
         )}
       </header>

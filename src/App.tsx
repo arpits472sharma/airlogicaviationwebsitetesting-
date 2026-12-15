@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Header } from './components/Header';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Header, type ActivePage } from './components/Header';
 import {
   HeroAndEnquiry,
   type QuickEnquiryState,
@@ -10,27 +10,19 @@ import { FleetRoutesProof } from './components/FleetRoutesProof';
 import { ContactAndMap } from './components/ContactAndMap';
 import { FooterAndFloating } from './components/FooterAndFloating';
 import { AirplaneCursor } from './components/AirplaneCursor';
+import { AboutUsPage } from './components/AboutUsPage';
 import type { PopularRoute } from './data/airlogicData';
 
+function getInitialPage(): ActivePage {
+  if (typeof window === 'undefined') return 'home';
+  return window.location.hash === '#about-us' ? 'about' : 'home';
+}
+
 /**
- * Airlogic Aviation — Single-Page Home Website
- * Exact 14-block architecture below the header:
- * 1. Hero + quote bar
- * 2. Trust numbers
- * 3. Services cards (Jet, Helicopter, Air Ambulance, Leasing & Sales)
- * 4. Special services (wedding/events, Chardham, politicians)
- * 5. Who we fly
- * 6. Why Us + safety
- * 7. How it works (WhatsApp steps)
- * 8. Fleet
- * 9. Popular routes
- * 10. Reviews + Google rating
- * 11. Photo gallery
- * 12. FAQ
- * 13. Contact + map
- * 14. Footer + Floating WhatsApp button
+ * Airlogic Aviation — Home & Dedicated About Us Pages
  */
 export default function App() {
+  const [activePage, setActivePage] = useState<ActivePage>(getInitialPage);
   const [enquiry, setEnquiry] = useState<QuickEnquiryState>({
     from: '',
     to: '',
@@ -52,15 +44,70 @@ export default function App() {
     };
   }, []);
 
-  const scrollToEnquiry = () => {
-    const el = document.getElementById('quick-enquiry');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  useEffect(() => {
+    const syncFromHash = () => {
+      if (window.location.hash === '#about-us') {
+        setActivePage('about');
+      } else {
+        setActivePage('home');
+      }
+    };
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
+  }, []);
+
+  const scrollToSection = useCallback((sectionId?: string) => {
+    if (!sectionId || sectionId === 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
     }
-    setTimeout(() => {
-      fromInputRef.current?.focus({ preventScroll: true });
-    }, 300);
-  };
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({
+        behavior: 'smooth',
+        block: sectionId === 'quick-enquiry' ? 'center' : 'start',
+      });
+    }
+    if (sectionId === 'quick-enquiry') {
+      setTimeout(() => {
+        fromInputRef.current?.focus({ preventScroll: true });
+      }, 320);
+    }
+  }, []);
+
+  const handleNavigate = useCallback(
+    (page: ActivePage, sectionId?: string) => {
+      if (page === 'about') {
+        setActivePage('about');
+        if (window.location.hash !== '#about-us') {
+          window.history.pushState(null, '', '#about-us');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      const wasAbout = activePage === 'about';
+      setActivePage('home');
+      const targetHash = sectionId && sectionId !== 'home' ? `#${sectionId}` : '';
+      if (window.location.hash !== targetHash) {
+        window.history.pushState(null, '', targetHash || window.location.pathname);
+      }
+
+      if (wasAbout) {
+        // Allow Home DOM to mount before smoothly scrolling to target section
+        window.setTimeout(() => {
+          scrollToSection(sectionId);
+        }, 60);
+      } else {
+        scrollToSection(sectionId);
+      }
+    },
+    [activePage, scrollToSection]
+  );
+
+  const scrollToEnquiry = useCallback(() => {
+    handleNavigate('home', 'quick-enquiry');
+  }, [handleNavigate]);
 
   const handleSelectRoute = (route: PopularRoute) => {
     setEnquiry((prev) => ({
@@ -100,31 +147,41 @@ export default function App() {
         </div>
       )}
 
-      <Header onJumpToQuote={scrollToEnquiry} />
+      <Header
+        activePage={activePage}
+        onNavigate={handleNavigate}
+        onJumpToQuote={scrollToEnquiry}
+      />
 
       <main id="main-content" className="flex-1">
-        {/* Block 1: Hero + quote bar */}
-        <HeroAndEnquiry
-          enquiry={enquiry}
-          onChangeEnquiry={setEnquiry}
-          fromInputRef={fromInputRef}
-        />
+        {activePage === 'about' ? (
+          <AboutUsPage onNavigateHome={(sectionId) => handleNavigate('home', sectionId)} />
+        ) : (
+          <>
+            {/* Block 1: Hero + quote bar */}
+            <HeroAndEnquiry
+              enquiry={enquiry}
+              onChangeEnquiry={setEnquiry}
+              fromInputRef={fromInputRef}
+            />
 
-        {/* Blocks 2–4: Trust numbers, Services cards, Special services */}
-        <ServicesSection />
+            {/* Blocks 2–4: Trust numbers, Services cards, Special services */}
+            <ServicesSection />
 
-        {/* Blocks 5–7: Who we fly, Why Us + safety, How it works */}
-        <TrustAndProcess />
+            {/* Blocks 5–7: Who we fly, Why Us + safety, What We Offer (12 services) */}
+            <TrustAndProcess />
 
-        {/* Blocks 8–12: Fleet, Popular routes, Reviews + Google rating, Photo gallery, FAQ */}
-        <FleetRoutesProof onSelectRoute={handleSelectRoute} />
+            {/* Blocks 8–12: Fleet, Popular routes, Reviews + Google rating, Photo gallery, FAQ */}
+            <FleetRoutesProof onSelectRoute={handleSelectRoute} />
 
-        {/* Block 13: Contact + interactive Google Map */}
-        <ContactAndMap />
+            {/* Block 13: Contact + interactive Google Map */}
+            <ContactAndMap />
+          </>
+        )}
       </main>
 
       {/* Block 14: Footer + Floating WhatsApp button */}
-      <FooterAndFloating />
+      <FooterAndFloating onNavigate={handleNavigate} />
 
       {/* Cute Interactive Airplane Mouse Cursor (desktop fine-pointer devices) */}
       <AirplaneCursor />

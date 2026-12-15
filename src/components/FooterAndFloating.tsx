@@ -1,6 +1,11 @@
 import { Phone, MessageCircle, MapPin, Instagram } from 'lucide-react';
 import { BRAND, buildWhatsAppUrl } from '../data/airlogicData';
 import { BrandLogo } from './AircraftVectors';
+import type { ActivePage } from './Header';
+
+interface FooterAndFloatingProps {
+  onNavigate: (page: ActivePage, sectionId?: string) => void;
+}
 
 /**
  * Cute Miniature Airplane Bullet Icon for Footer Points
@@ -48,23 +53,32 @@ function MiniPlaneBullet() {
   );
 }
 
-const FOOTER_SERVICE_LINKS = [
-  { label: 'Private Jet Charter', href: '#service-private-jet' },
-  { label: 'Weddings, Chardham & Politicians', href: '#special-services' },
-  { label: 'Helicopter Charter', href: '/helicopter-charter/' },
-  { label: 'Air Ambulance (24/7)', href: '#service-air-ambulance' },
-  { label: 'Aircraft Leasing & Sales', href: '#service-leasing-sales' },
+const FOOTER_SERVICE_LINKS: Array<{
+  label: string;
+  sectionId?: string;
+  externalHref?: string;
+}> = [
+  { label: 'Private Jet Charter', sectionId: 'offer-private-jet' },
+  { label: 'Weddings, Chardham & Politicians', sectionId: 'special-services' },
+  { label: 'Helicopter Charter', externalHref: '/helicopter-charter/' },
+  { label: 'Air Ambulance (24/7)', sectionId: 'offer-air-ambulance' },
+  { label: 'All 12 Aviation Services', sectionId: 'what-we-offer' },
 ];
 
-const FOOTER_EXPLORE_LINKS = [
-  { label: 'Who We Fly', href: '#who-we-fly' },
-  { label: 'Why Us & Safety', href: '#about' },
-  { label: 'Fleet', href: '#fleet' },
-  { label: 'Photo Gallery', href: '#gallery' },
-  { label: 'FAQs', href: '#faq' },
+const FOOTER_EXPLORE_LINKS: Array<{
+  label: string;
+  page: ActivePage;
+  sectionId?: string;
+}> = [
+  { label: 'Home', page: 'home', sectionId: 'home' },
+  { label: 'About Us', page: 'about' },
+  { label: 'Who We Fly', page: 'home', sectionId: 'who-we-fly' },
+  { label: 'Fleet', page: 'home', sectionId: 'fleet' },
+  { label: 'Photo Gallery', page: 'home', sectionId: 'gallery' },
+  { label: 'FAQs', page: 'home', sectionId: 'faq' },
 ];
 
-export function FooterAndFloating() {
+export function FooterAndFloating({ onNavigate }: FooterAndFloatingProps) {
   const defaultWaUrl = buildWhatsAppUrl(
     'Hi Airlogic, CHARTER. Date: · From: · To: · Flyers:'
   );
@@ -78,6 +92,10 @@ export function FooterAndFloating() {
             <div className="lg:col-span-4 space-y-4">
               <a
                 href="#home"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('home', 'home');
+                }}
                 aria-label="Airlogic Aviation Home"
                 className="inline-block"
               >
@@ -107,13 +125,24 @@ export function FooterAndFloating() {
               <ul className="mt-4 space-y-2.5 text-sm">
                 {FOOTER_SERVICE_LINKS.map((item) => (
                   <li key={item.label}>
-                    <a
-                      href={item.href}
-                      className="group inline-flex items-center gap-2.5 hover:text-[#F2B72A] transition-colors py-0.5"
-                    >
-                      <MiniPlaneBullet />
-                      <span>{item.label}</span>
-                    </a>
+                    {item.externalHref ? (
+                      <a
+                        href={item.externalHref}
+                        className="group inline-flex items-center gap-2.5 hover:text-[#F2B72A] transition-colors py-0.5"
+                      >
+                        <MiniPlaneBullet />
+                        <span>{item.label}</span>
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('home', item.sectionId)}
+                        className="group inline-flex items-center gap-2.5 hover:text-[#F2B72A] transition-colors py-0.5 text-left cursor-pointer"
+                      >
+                        <MiniPlaneBullet />
+                        <span>{item.label}</span>
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -126,13 +155,14 @@ export function FooterAndFloating() {
               <ul className="mt-4 space-y-2.5 text-sm">
                 {FOOTER_EXPLORE_LINKS.map((item) => (
                   <li key={item.label}>
-                    <a
-                      href={item.href}
-                      className="group inline-flex items-center gap-2.5 hover:text-[#F2B72A] transition-colors py-0.5"
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(item.page, item.sectionId)}
+                      className="group inline-flex items-center gap-2.5 hover:text-[#F2B72A] transition-colors py-0.5 text-left cursor-pointer"
                     >
                       <MiniPlaneBullet />
                       <span>{item.label}</span>
-                    </a>
+                    </button>
                   </li>
                 ))}
               </ul>
