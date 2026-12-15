@@ -146,8 +146,19 @@ export default function App() {
   );
 
   const scrollToEnquiry = useCallback(() => {
+    if (activePage === 'about') {
+      const aboutForm = document.getElementById('about-quick-enquiry');
+      if (aboutForm) {
+        aboutForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const fromEl = document.getElementById('about-enquiry-from');
+        if (fromEl instanceof HTMLInputElement) {
+          window.setTimeout(() => fromEl.focus({ preventScroll: true }), 320);
+        }
+        return;
+      }
+    }
     handleNavigate('home', 'quick-enquiry');
-  }, [handleNavigate]);
+  }, [activePage, handleNavigate]);
 
   const handleSelectRoute = (route: PopularRoute) => {
     setEnquiry((prev) => ({

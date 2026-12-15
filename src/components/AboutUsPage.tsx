@@ -1,20 +1,23 @@
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
+  Building2,
   Calendar,
   Check,
-  CheckCircle2,
   Compass,
   Copy,
+  ExternalLink,
   FileText,
+  Globe,
   Handshake,
   HeartPulse,
   Image as ImageIcon,
+  Info,
+  Instagram,
   MapPin,
   MessageCircle,
   Phone,
   Plane,
-  Send,
   ShieldCheck,
   Star,
   UserRound,
@@ -215,32 +218,68 @@ const ABOUT_GALLERY_SLOTS = [
     caption: 'Private Jet Blue-Hour Apron',
     src: REAL_PHOTOS.heroApronBlueHour,
     alt: 'Airlogic private charter aircraft on apron at dusk',
-    featured: true,
   },
   {
     slot: 'GALLERY SLOT 02',
     caption: 'Bell 407 Wedding Entry',
     src: REAL_PHOTOS.weddingBell407,
     alt: 'Airlogic Bell 407 wedding helicopter on helipad',
-    featured: false,
   },
   {
     slot: 'GALLERY SLOT 03',
     caption: 'Chardham & Temple Flights',
     src: REAL_PHOTOS.chardhamTempleHeli,
     alt: 'Airlogic helicopter flying along Himalayan pilgrimage corridor',
-    featured: false,
   },
   {
     slot: 'GALLERY SLOT 04',
     caption: '24/7 ICU Air Ambulance',
     src: REAL_PHOTOS.icuInterior,
     alt: 'Inside Airlogic ICU air ambulance cabin with medical setup',
-    featured: false,
   },
 ];
 
-function MiniServiceIcon({ type }: { type: 'jet' | 'helicopter' | 'ambulance' | 'leasing' }) {
+const AIRLOGIC_COMPANY_FACTS = [
+  {
+    label: 'Registered Company',
+    value: BRAND.legalName,
+    detail: `Operating brand: ${BRAND.name} (${BRAND.domain})`,
+    icon: Building2,
+  },
+  {
+    label: 'Headquarters',
+    value: 'North Ex, New Delhi',
+    detail: BRAND.address,
+    icon: MapPin,
+  },
+  {
+    label: '24/7 Flight & ICU Desk',
+    value: BRAND.phoneDisplay,
+    detail: `WhatsApp Charter Desk: ${BRAND.whatsappDisplay}`,
+    icon: Phone,
+  },
+  {
+    label: 'Helicopter & Visual Log',
+    value: BRAND.instagramHandle,
+    detail: 'Weddings, Chardham Yatra & private aviation missions',
+    icon: Instagram,
+  },
+];
+
+const AIRLOGIC_CAPABILITIES = [
+  'Private Jets (Business, Family, Multi-City & Political Campaign Tours)',
+  'Helicopter Charters (Weddings, Vidaai, Chardham Yatra, Temples & Site Visits)',
+  '24/7 ICU Air Ambulance (Onboard Doctor, Paramedic & Bed-to-Bed Handover)',
+  'Air Cargo, Ground Handling & Landing / Overfly Permits',
+  'Aircraft Management, Aviation Consultancy & Pre-Purchase Inspections',
+  'Dry / Wet Aircraft Leasing, Acquisitions & Sales Advisory',
+];
+
+function MiniServiceIcon({
+  type,
+}: {
+  type: 'jet' | 'helicopter' | 'ambulance' | 'leasing';
+}) {
   if (type === 'jet') {
     return (
       <svg viewBox="0 0 28 28" className="w-6 h-6" fill="none" aria-hidden="true">
@@ -254,15 +293,39 @@ function MiniServiceIcon({ type }: { type: 'jet' | 'helicopter' | 'ambulance' | 
   if (type === 'helicopter') {
     return (
       <svg viewBox="0 0 28 28" className="w-6 h-6" fill="none" aria-hidden="true">
-        <path d="M5 7.5H23" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
-        <path d="M14 7.5V11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <path
+          d="M5 7.5H23"
+          stroke="currentColor"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+        />
+        <path
+          d="M14 7.5V11"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
         <path
           d="M11 11H18.5C21.2 11 23 12.8 23 15.2C23 17.2 21.5 18.5 19.2 18.5H12.5C10.5 18.5 9.4 17.2 9.4 15.2L4.2 14.5V12.5L9.4 13.3C9.6 12 10.2 11 11 11Z"
           fill="currentColor"
         />
-        <path d="M4.2 11V16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M10.5 21.5H21.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <path d="M13 18.5V21.5M18.5 18.5V21.5" stroke="currentColor" strokeWidth="1.8" />
+        <path
+          d="M4.2 11V16"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+        <path
+          d="M10.5 21.5H21.5"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M13 18.5V21.5M18.5 18.5V21.5"
+          stroke="currentColor"
+          strokeWidth="1.8"
+        />
       </svg>
     );
   }
@@ -273,73 +336,67 @@ function MiniServiceIcon({ type }: { type: 'jet' | 'helicopter' | 'ambulance' | 
 }
 
 export function AboutUsPage({ onNavigateHome }: AboutUsPageProps) {
-  const [formState, setFormState] = useState<{
-    name: string;
-    phone: string;
+  const [enquiry, setEnquiry] = useState<{
     service: ServiceOption;
     from: string;
     to: string;
     date: string;
     passengers: string;
-    notes: string;
   }>({
-    name: '',
-    phone: '',
     service: 'Private Jet Charter',
     from: '',
     to: '',
     date: '',
     passengers: '4',
-    notes: '',
   });
-  const [formError, setFormError] = useState('');
-  const [submittedUrl, setSubmittedUrl] = useState<string | null>(null);
-  const [submittedText, setSubmittedText] = useState('');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [submittedMessage, setSubmittedMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const hiddenLinkRef = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    setSubmittedMessage(null);
+    setErrorMsg(null);
+  }, [enquiry.from, enquiry.to, enquiry.date, enquiry.passengers, enquiry.service]);
 
   const defaultWaUrl = buildWhatsAppUrl(
     'Hi Airlogic, CHARTER. Date: · From: · To: · Flyers:'
   );
 
-  const handleAboutFormSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!formState.name.trim() || !formState.phone.trim()) {
-      setFormError('Please enter your name and phone / WhatsApp number so our desk can respond.');
-      return;
-    }
-    setFormError('');
-
-    const message = [
-      `Hi Airlogic, ABOUT US ENQUIRY (${formState.service}).`,
-      `Name: ${formState.name.trim()}`,
-      `Phone: ${formState.phone.trim()}`,
-      `Route: ${formState.from.trim() || 'TBD'} → ${formState.to.trim() || 'TBD'}`,
-      `Date: ${formState.date || 'Flexible'}`,
-      `Flyers: ${formState.passengers || 'TBD'}`,
-      formState.notes.trim() ? `Notes: ${formState.notes.trim()}` : '',
-    ]
-      .filter(Boolean)
-      .join(' · ');
-
-    const waUrl = buildWhatsAppUrl(message);
-    setSubmittedText(message);
-    setSubmittedUrl(waUrl);
-    setCopied(false);
-
-    // Open WhatsApp cleanly via synthetic anchor click (no window.open)
-    const link = document.createElement('a');
-    link.href = waUrl;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const composeMessage = () => {
+    const cleanFrom = enquiry.from.trim() || '[Origin City]';
+    const cleanTo = enquiry.to.trim() || '[Destination]';
+    const cleanDate = enquiry.date || '[Travel Date]';
+    const cleanPax = enquiry.passengers || '2';
+    return `Hi Airlogic, CHARTER (${enquiry.service}). Date: ${cleanDate} · From: ${cleanFrom} · To: ${cleanTo} · Flyers: ${cleanPax}`;
   };
 
-  const handleCopyBrief = async () => {
-    if (!submittedText) return;
+  const currentWaUrl = buildWhatsAppUrl(composeMessage());
+
+  const handleEnquirySubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!enquiry.from.trim() || !enquiry.to.trim()) {
+      setErrorMsg(
+        'Please enter both your departure city (From) and destination (To).'
+      );
+      return;
+    }
+
+    const message = composeMessage();
+    setErrorMsg(null);
+    setSubmittedMessage(message);
+    setCopied(false);
+
+    if (hiddenLinkRef.current) {
+      hiddenLinkRef.current.href = buildWhatsAppUrl(message);
+      hiddenLinkRef.current.click();
+    }
+  };
+
+  const handleCopy = async () => {
+    if (!submittedMessage || !navigator.clipboard) return;
     try {
-      await navigator.clipboard.writeText(submittedText);
+      await navigator.clipboard.writeText(submittedMessage);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -349,41 +406,50 @@ export function AboutUsPage({ onNavigateHome }: AboutUsPageProps) {
 
   return (
     <div id="about-us-page" className="bg-[#FFF6EC] text-[#3A0A1E]">
-      {/* BLOCK 1: Creative Flight-Arc Banner — "About Us" (Sole H1) + Breadcrumb */}
-      <section className="relative airlogic-plum-stage text-[#FFF6EC] overflow-hidden">
-        <div
-          className="absolute inset-0 airlogic-hud-grid opacity-30 pointer-events-none"
-          aria-hidden="true"
-        />
-
-        {/* Ultra-lightweight inline SVG horizon flight arc */}
-        <svg
-          viewBox="0 0 1200 260"
-          preserveAspectRatio="none"
-          className="absolute inset-x-0 bottom-0 w-full h-44 sm:h-56 pointer-events-none opacity-65"
-          aria-hidden="true"
-        >
-          <path
-            d="M -20 220 Q 340 60 660 140 T 1220 40"
-            fill="none"
-            stroke="#C2185B"
-            strokeWidth="3"
-            strokeOpacity="0.35"
+      {/* BLOCK 1: Creative Lightweight Hero — "About Us" (Sole H1) + Breadcrumb + Orbiting Aircraft Stage */}
+      <section className="relative bg-[#3A0A1E] text-[#FFF6EC] overflow-hidden">
+        {/* Blended real aviation photography backdrop + Royal Plum atmospheric scrims */}
+        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <img
+            src={REAL_PHOTOS.heroApronBlueHour}
+            alt=""
+            loading="eager"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover object-center opacity-30"
           />
-          <path
-            d="M -20 220 Q 340 60 660 140 T 1220 40"
-            fill="none"
-            stroke="#F2B72A"
-            strokeWidth="1.8"
-            strokeDasharray="7 9"
-            className="animate-flight-dash"
-          />
-          <circle cx="340" cy="116" r="4" fill="#F2B72A" />
-          <circle cx="880" cy="116" r="4" fill="#F2B72A" />
-        </svg>
+          <div className="absolute inset-0 bg-gradient-to-r from-[#240512]/96 via-[#3A0A1E]/88 to-[#6B0D32]/65" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#240512] via-transparent to-[#240512]/55" />
+          <div className="absolute inset-0 airlogic-hud-grid opacity-35" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-18">
-          <nav aria-label="Breadcrumb" className="mb-5">
+          {/* Lightweight animated horizon flight path SVG */}
+          <svg
+            viewBox="0 0 1200 420"
+            preserveAspectRatio="none"
+            className="absolute inset-x-0 bottom-0 w-full h-64 sm:h-80 opacity-60"
+          >
+            <path
+              d="M -30 340 Q 320 120 650 220 T 1240 70"
+              fill="none"
+              stroke="#C2185B"
+              strokeWidth="2.5"
+              strokeOpacity="0.4"
+            />
+            <path
+              d="M -30 340 Q 320 120 650 220 T 1240 70"
+              fill="none"
+              stroke="#F2B72A"
+              strokeWidth="1.8"
+              strokeDasharray="7 9"
+              className="animate-flight-dash"
+            />
+            <circle cx="320" cy="192" r="4" fill="#F2B72A" />
+            <circle cx="905" cy="184" r="4" fill="#F2B72A" />
+          </svg>
+        </div>
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-28 sm:pt-14 sm:pb-32 lg:pt-16 lg:pb-36">
+          {/* Breadcrumb */}
+          <nav aria-label="Breadcrumb" className="mb-6">
             <ol className="flex items-center gap-2 text-xs sm:text-sm text-[#F0C5D6]">
               <li>
                 <a
@@ -406,59 +472,143 @@ export function AboutUsPage({ onNavigateHome }: AboutUsPageProps) {
             </ol>
           </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-8">
-              <div className="inline-block -skew-x-12 bg-[#C2185B] px-4 py-1 mb-3 shadow-md">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            {/* Left Editorial Column */}
+            <div className="lg:col-span-7 space-y-5">
+              <div className="inline-block -skew-x-12 bg-[#C2185B] px-4 py-1 shadow-md">
                 <span className="block skew-x-12 text-xs font-extrabold tracking-widest text-[#FFF6EC] uppercase">
                   {BRAND.legalName}
                 </span>
               </div>
 
-              <h1 className="font-display-caps text-4xl sm:text-6xl lg:text-[66px] text-[#FFF6EC] leading-[1.01]">
-                About Us
-              </h1>
+              <div>
+                <h1 className="font-display-caps text-[48px] sm:text-[66px] lg:text-[78px] text-[#FFF6EC] leading-[0.98]">
+                  About Us
+                </h1>
+                <p className="mt-2.5 text-base sm:text-xl font-semibold italic text-[#FFD25A]">
+                  {BRAND.tagline}
+                </p>
+              </div>
 
-              <p className="mt-3 text-base sm:text-lg text-[#F9E8EF] leading-relaxed max-w-2xl">
-                {BRAND.tagline} Private jet charters, helicopters, 24/7 ICU air ambulances, and aircraft leasing &amp; sales—planned transparently from our New Delhi desk.
+              <p className="text-base sm:text-lg text-[#F9E8EF] leading-relaxed max-w-2xl">
+                Based in New Delhi, Airlogic Aviation arranges private jets, wedding and Chardham helicopters, 24/7 ICU air ambulances, and aircraft leasing &amp; sales across India—strictly with DGCA-licensed operators and one clear written quote.
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <a
-                  href="#about-enquiry-form"
-                  className="inline-flex items-center gap-2 min-h-[46px] px-6 py-2.5 rounded-xl bg-[#F2B72A] text-[#3A0A1E] text-sm font-extrabold hover:bg-[#FFD25A] transition-colors shadow-lg shadow-black/25 whitespace-nowrap"
-                >
-                  <Send className="w-4 h-4" aria-hidden="true" />
-                  <span>Quick Enquiry Form</span>
-                </a>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
                 <a
                   href={defaultWaUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-xl border border-white/25 bg-white/8 text-[#FFF6EC] text-sm font-bold hover:bg-white/15 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 min-h-[52px] px-7 py-3 rounded-xl bg-[#F2B72A] text-[#3A0A1E] text-sm sm:text-base font-extrabold hover:bg-[#FFD25A] transition-colors shadow-xl shadow-black/30 whitespace-nowrap"
                 >
-                  <MessageCircle className="w-4 h-4 text-[#F2B72A]" aria-hidden="true" />
+                  <MessageCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
                   <span>WhatsApp Flight Desk</span>
                 </a>
+                <a
+                  href={BRAND.phoneHref}
+                  className="inline-flex items-center justify-center gap-2 min-h-[52px] px-6 py-3 rounded-xl border border-white/30 bg-[#3A0A1E]/60 backdrop-blur-md text-[#FFF6EC] text-sm sm:text-base font-bold hover:bg-[#C2185B]/45 hover:border-[#C2185B] transition-colors whitespace-nowrap"
+                >
+                  <Phone className="w-4 h-4 text-[#FFD25A] shrink-0" aria-hidden="true" />
+                  <span className="tabular-nums">Call {BRAND.phoneDisplay}</span>
+                </a>
               </div>
+
+              {/* Clean Unboxed Trust Signals */}
+              <ul className="pt-4 border-t border-white/15 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-[#FFF6EC]/90">
+                <li className="inline-flex items-center gap-2">
+                  <Check className="w-4 h-4 text-[#F2B72A] shrink-0" aria-hidden="true" />
+                  <span>New Delhi HQ</span>
+                </li>
+                <li className="inline-flex items-center gap-2">
+                  <Check className="w-4 h-4 text-[#F2B72A] shrink-0" aria-hidden="true" />
+                  <span>DGCA-Licensed Operators</span>
+                </li>
+                <li className="inline-flex items-center gap-2">
+                  <Check className="w-4 h-4 text-[#F2B72A] shrink-0" aria-hidden="true" />
+                  <span>One Clear Written Quote</span>
+                </li>
+              </ul>
             </div>
 
-            {/* Creative Miniature Aircraft-Window Portal */}
-            <div className="hidden lg:flex lg:col-span-4 justify-end">
-              <div className="relative w-56 h-72 rounded-[999px] p-2.5 bg-gradient-to-b from-[#F2B72A]/65 via-[#C2185B]/60 to-white/20 shadow-2xl">
-                <div className="w-full h-full rounded-[999px] overflow-hidden bg-[#240512] border-4 border-[#240512] relative">
-                  <RealPhoto
-                    src={REAL_PHOTOS.heroApronBlueHour}
-                    alt="Airlogic private aircraft seen through a cabin window silhouette"
-                    className="w-full h-full"
+            {/* Right Creative Orbiting Telemetry Stage + Levitating King Air Cutout (Zero Heavy JS) */}
+            <div className="lg:col-span-5 relative flex flex-col items-center">
+              <div className="relative w-full max-w-[430px] aspect-[4/3] flex items-center justify-center">
+                {/* Lightweight SVG Orbital Radar Rings */}
+                <svg
+                  viewBox="0 0 360 360"
+                  className="absolute inset-0 w-full h-full pointer-events-none"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <radialGradient id="aboutStageGlow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor="#C2185B" stopOpacity="0.48" />
+                      <stop offset="55%" stopColor="#6B0D32" stopOpacity="0.18" />
+                      <stop offset="100%" stopColor="#240512" stopOpacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="180" cy="175" r="158" fill="url(#aboutStageGlow)" />
+                  <circle
+                    cx="180"
+                    cy="175"
+                    r="142"
+                    fill="none"
+                    stroke="#F2B72A"
+                    strokeWidth="1.2"
+                    strokeDasharray="6 9"
+                    strokeOpacity="0.6"
+                    className="origin-[180px_175px] animate-slow-orbit"
                   />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#240512]/90 via-[#240512]/30 to-transparent px-4 pb-5 pt-10 text-center">
-                    <p className="text-[11px] font-extrabold text-[#FFD25A] tracking-widest uppercase">
-                      DEL · INDIA
-                    </p>
-                    <p className="text-xs text-white font-semibold mt-0.5">
-                      24/7 Flight Desk
-                    </p>
-                  </div>
+                  <circle
+                    cx="180"
+                    cy="175"
+                    r="104"
+                    fill="none"
+                    stroke="#C2185B"
+                    strokeWidth="1.2"
+                    strokeOpacity="0.55"
+                  />
+                  {/* Cardinal aviation ticks */}
+                  <line x1="180" y1="22" x2="180" y2="38" stroke="#F2B72A" strokeWidth="1.5" />
+                  <line x1="180" y1="312" x2="180" y2="328" stroke="#F2B72A" strokeWidth="1.5" />
+                  <line x1="27" y1="175" x2="43" y2="175" stroke="#F2B72A" strokeWidth="1.5" />
+                  <line x1="317" y1="175" x2="333" y2="175" stroke="#F2B72A" strokeWidth="1.5" />
+                </svg>
+
+                {/* Levitating King Air Aircraft Cutout */}
+                <img
+                  src={REAL_PHOTOS.kingAirCutout}
+                  alt="Airlogic Aviation private turboprop charter aircraft"
+                  loading="eager"
+                  referrerPolicy="no-referrer"
+                  className="relative z-10 w-[92%] max-w-[375px] h-auto object-contain animate-aircraft-float drop-shadow-[0_22px_28px_rgba(0,0,0,0.55)]"
+                />
+              </div>
+
+              {/* Compact Flight-Desk Readout Card (100% factual Airlogic metadata) */}
+              <div className="relative z-10 -mt-3 w-full max-w-[420px] rounded-2xl bg-[#240512]/85 backdrop-blur-md border border-white/15 px-4 py-3.5 grid grid-cols-3 divide-x divide-white/12 text-center shadow-xl">
+                <div className="px-2">
+                  <p className="text-[10px] font-extrabold text-[#F2B72A] tracking-widest uppercase">
+                    Base
+                  </p>
+                  <p className="text-xs sm:text-sm font-bold text-white mt-0.5">
+                    DEL · India
+                  </p>
+                </div>
+                <div className="px-2">
+                  <p className="text-[10px] font-extrabold text-[#F2B72A] tracking-widest uppercase">
+                    Desk
+                  </p>
+                  <p className="text-xs sm:text-sm font-bold text-white mt-0.5">
+                    24/7 Direct
+                  </p>
+                </div>
+                <div className="px-2">
+                  <p className="text-[10px] font-extrabold text-[#F2B72A] tracking-widest uppercase">
+                    Scope
+                  </p>
+                  <p className="text-xs sm:text-sm font-bold text-white mt-0.5">
+                    12 Services
+                  </p>
                 </div>
               </div>
             </div>
@@ -466,9 +616,241 @@ export function AboutUsPage({ onNavigateHome }: AboutUsPageProps) {
         </div>
       </section>
 
-      {/* BLOCK 2: Creative Boarding-Pass Frame Intro — Photo Slot + Heading + 2 Short Paragraphs */}
+      {/* OVERLAPPING QUICK TRIP ENQUIRY FORM (Matching Home Page Quick Trip Enquiry Card) */}
+      <div
+        id="about-quick-enquiry"
+        className="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 sm:-mt-20 relative z-20"
+      >
+        <div className="bg-white rounded-3xl border border-[#F0D6E0] shadow-2xl shadow-[#3A0A1E]/15 p-5 sm:p-7">
+          <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-2 mb-5">
+            <div>
+              <h2 className="font-display-caps text-2xl sm:text-3xl text-[#3A0A1E]">
+                Quick Trip Enquiry
+              </h2>
+              <p className="text-sm text-[#5B3A47] mt-0.5">
+                Enter your route to open WhatsApp with a ready-to-quote message for our desk.
+              </p>
+            </div>
+            <p className="text-xs sm:text-sm font-bold text-[#A3124A] inline-flex items-center gap-1.5 shrink-0">
+              <Info className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Helicopter charters: {BRAND.helicopterNotice}</span>
+            </p>
+          </div>
+
+          <form onSubmit={handleEnquirySubmit} noValidate>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
+              <div className="lg:col-span-2">
+                <label
+                  htmlFor="about-enquiry-service"
+                  className="block text-xs font-bold text-[#3A0A1E] mb-1.5"
+                >
+                  Service type
+                </label>
+                <select
+                  id="about-enquiry-service"
+                  value={enquiry.service}
+                  onChange={(e) =>
+                    setEnquiry((prev) => ({
+                      ...prev,
+                      service: e.target.value as ServiceOption,
+                    }))
+                  }
+                  className="w-full min-h-[48px] rounded-xl border border-[#F0D6E0] bg-[#FFF6EC]/70 px-3.5 text-sm font-semibold text-[#3A0A1E] focus:bg-white focus:border-[#C2185B]"
+                >
+                  {SERVICE_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="about-enquiry-from"
+                  className="block text-xs font-bold text-[#3A0A1E] mb-1.5"
+                >
+                  From
+                </label>
+                <div className="relative">
+                  <MapPin
+                    className="w-4 h-4 text-[#C2185B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="about-enquiry-from"
+                    type="text"
+                    placeholder="e.g. New Delhi"
+                    value={enquiry.from}
+                    onChange={(e) =>
+                      setEnquiry((prev) => ({ ...prev, from: e.target.value }))
+                    }
+                    className="w-full min-h-[48px] rounded-xl border border-[#F0D6E0] bg-[#FFF6EC]/70 pl-9 pr-3 text-sm font-medium text-[#3A0A1E] placeholder:text-[#5B3A47]/65 focus:bg-white focus:border-[#C2185B]"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="about-enquiry-to"
+                  className="block text-xs font-bold text-[#3A0A1E] mb-1.5"
+                >
+                  To
+                </label>
+                <div className="relative">
+                  <MapPin
+                    className="w-4 h-4 text-[#C2185B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="about-enquiry-to"
+                    type="text"
+                    placeholder="e.g. Mumbai / Kedarnath"
+                    value={enquiry.to}
+                    onChange={(e) =>
+                      setEnquiry((prev) => ({ ...prev, to: e.target.value }))
+                    }
+                    className="w-full min-h-[48px] rounded-xl border border-[#F0D6E0] bg-[#FFF6EC]/70 pl-9 pr-3 text-sm font-medium text-[#3A0A1E] placeholder:text-[#5B3A47]/65 focus:bg-white focus:border-[#C2185B]"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="about-enquiry-date"
+                  className="block text-xs font-bold text-[#3A0A1E] mb-1.5"
+                >
+                  Date
+                </label>
+                <div className="relative">
+                  <Calendar
+                    className="w-4 h-4 text-[#C2185B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="about-enquiry-date"
+                    type="date"
+                    value={enquiry.date}
+                    onChange={(e) =>
+                      setEnquiry((prev) => ({ ...prev, date: e.target.value }))
+                    }
+                    className="w-full min-h-[48px] rounded-xl border border-[#F0D6E0] bg-[#FFF6EC]/70 pl-9 pr-3 text-sm font-medium text-[#3A0A1E] focus:bg-white focus:border-[#C2185B]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="about-enquiry-passengers"
+                  className="block text-xs font-bold text-[#3A0A1E] mb-1.5"
+                >
+                  Passengers
+                </label>
+                <div className="relative">
+                  <Users
+                    className="w-4 h-4 text-[#C2185B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="about-enquiry-passengers"
+                    type="number"
+                    min={1}
+                    max={50}
+                    value={enquiry.passengers}
+                    onChange={(e) =>
+                      setEnquiry((prev) => ({
+                        ...prev,
+                        passengers: e.target.value,
+                      }))
+                    }
+                    className="w-full min-h-[48px] rounded-xl border border-[#F0D6E0] bg-[#FFF6EC]/70 pl-9 pr-3 text-sm font-medium text-[#3A0A1E] tabular-nums focus:bg-white focus:border-[#C2185B]"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 pt-4 border-t border-[#F0D6E0] flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <p className="text-xs text-[#5B3A47]">
+                Helicopter note:{' '}
+                <strong className="font-bold text-[#3A0A1E]">
+                  {BRAND.helicopterNotice}
+                </strong>{' '}
+                We reply with one clear written quote on WhatsApp.
+              </p>
+
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-[#178545] text-white text-sm font-bold hover:bg-[#136E39] transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-md shadow-[#178545]/20"
+              >
+                <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Send Trip on WhatsApp</span>
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </button>
+            </div>
+
+            <a
+              ref={hiddenLinkRef}
+              href={currentWaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="sr-only"
+              tabIndex={-1}
+            >
+              Open WhatsApp
+            </a>
+
+            {errorMsg && (
+              <p
+                role="alert"
+                className="mt-3 text-sm font-medium text-[#A3124A] bg-[#F9E8EF] border border-[#F0C5D6] rounded-xl px-4 py-2.5"
+              >
+                {errorMsg}
+              </p>
+            )}
+
+            {submittedMessage && (
+              <div
+                role="status"
+                className="mt-4 rounded-xl bg-[#F9E8EF] border border-[#F0C5D6] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-[#3A0A1E]">
+                    WhatsApp message ready for {BRAND.whatsappDisplay}:
+                  </p>
+                  <p className="text-sm text-[#5B3A47] mt-1 break-words">
+                    {submittedMessage}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl border border-[#F0C5D6] bg-white text-xs font-bold text-[#3A0A1E] hover:bg-[#FFF6EC] cursor-pointer whitespace-nowrap"
+                  >
+                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{copied ? 'Copied' : 'Copy text'}</span>
+                  </button>
+                  <a
+                    href={buildWhatsAppUrl(submittedMessage)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-[#F2B72A] text-[#3A0A1E] text-xs font-extrabold hover:bg-[#FFD25A] whitespace-nowrap"
+                  >
+                    <span>Open WhatsApp</span>
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            )}
+          </form>
+        </div>
+      </div>
+
+      {/* BLOCK 2: Intro + Authentic Airlogic Aviation Company Details */}
       <section className="py-14 sm:py-20 bg-[#FFF6EC]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Layered Aviation Photo Slot Frame */}
             <figure className="lg:col-span-5 relative">
@@ -489,11 +871,11 @@ export function AboutUsPage({ onNavigateHome }: AboutUsPageProps) {
               </div>
             </figure>
 
-            {/* Heading + Exactly 2 Short Paragraphs + Clean Ticket Metadata Line */}
+            {/* Heading + 2 Short Paragraphs */}
             <div className="lg:col-span-7 space-y-5">
               <div className="flex items-center gap-3 text-xs font-extrabold text-[#C2185B] uppercase tracking-wider">
                 <Compass className="w-4 h-4 text-[#C2185B]" aria-hidden="true" />
-                <span>Who We Are</span>
+                <span>About Airlogic Aviation</span>
                 <span aria-hidden="true" className="text-[#3A0A1E]/25">
                   ·
                 </span>
@@ -509,28 +891,89 @@ export function AboutUsPage({ onNavigateHome }: AboutUsPageProps) {
               <p className="text-base text-[#5B3A47] leading-relaxed">
                 Headquartered in New Delhi,{' '}
                 <strong className="text-[#3A0A1E] font-bold">{BRAND.legalName}</strong>{' '}
-                arranges private jets, helicopters, 24/7 ICU air ambulances, and aircraft leasing &amp; sales across India. Every charter is matched directly with DGCA-licensed operators so you get accurate availability rather than vague promises.
+                arranges private jets, helicopters, 24/7 ICU air ambulances, and aircraft leasing &amp; sales across India. Every charter is matched directly with DGCA-licensed operators so you get accurate availability, verified crew, and realistic schedules rather than vague promises.
               </p>
 
               <p className="text-base text-[#5B3A47] leading-relaxed">
-                Whether you are planning a multi-city corporate day, a wedding helicopter arrival, a Chardham pilgrimage, or an urgent hospital transfer, our desk keeps communication simple—honest route guidance, one clear written quote, and calm ground-to-air coordination from start to finish.
+                Whether you are planning a multi-city corporate day, a royal wedding helicopter entry, a Chardham Yatra pilgrimage, a discreet political campaign tour, or an urgent hospital-to-hospital transfer, our flight desk keeps everything transparent—honest route guidance, one clear written quote, and calm ground-to-air coordination from start to finish.
               </p>
+            </div>
+          </div>
 
-              {/* Lightweight Boarding-Pass Micro Strip */}
-              <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-dashed border-[#C2185B]/30 text-xs sm:text-sm font-semibold text-[#3A0A1E]">
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 text-[#C2185B]" aria-hidden="true" />
-                  <span>New Delhi Base</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-[#C2185B]" aria-hidden="true" />
-                  <span>DGCA-Licensed Operators</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 tabular-nums">
-                  <Phone className="w-4 h-4 text-[#C2185B]" aria-hidden="true" />
-                  <span>{BRAND.phoneDisplay}</span>
-                </span>
+          {/* Authentic Airlogic Aviation Company Profile & Operational Scope */}
+          <div className="rounded-3xl bg-white border border-[#F0D6E0] p-6 sm:p-8 shadow-xs">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-dashed border-[#C2185B]/25">
+              <div>
+                <p className="text-xs font-extrabold text-[#C2185B] uppercase tracking-widest">
+                  Company Profile &amp; Operations Desk
+                </p>
+                <h3 className="mt-1.5 font-display-caps text-2xl sm:text-3xl text-[#3A0A1E]">
+                  Airlogic Aviation at a glance
+                </h3>
               </div>
+              <a
+                href={BRAND.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-[#C2185B] hover:text-[#3A0A1E] transition-colors whitespace-nowrap"
+              >
+                <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{BRAND.domain} · {BRAND.instagramHandle}</span>
+              </a>
+            </div>
+
+            {/* 4 Factual Company Detail Cards */}
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {AIRLOGIC_COMPANY_FACTS.map((fact) => {
+                const Icon = fact.icon;
+                return (
+                  <div
+                    key={fact.label}
+                    className="rounded-2xl bg-[#FFF6EC] border border-[#F0D6E0] p-4 flex flex-col justify-between"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-9 h-9 rounded-xl bg-[#3A0A1E] text-[#F2B72A] flex items-center justify-center shrink-0">
+                        <Icon className="w-4 h-4" aria-hidden="true" />
+                      </span>
+                      <span className="text-[11px] font-extrabold text-[#C2185B] uppercase tracking-wider">
+                        {fact.label}
+                      </span>
+                    </div>
+                    <p className="mt-3 font-heading text-sm sm:text-base font-extrabold text-[#3A0A1E]">
+                      {fact.value}
+                    </p>
+                    <p className="mt-1 text-xs text-[#5B3A47] leading-relaxed">
+                      {fact.detail}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Operational Coverage List */}
+            <div className="mt-6 pt-6 border-t border-[#F0D6E0] grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div className="lg:col-span-4">
+                <p className="text-xs font-extrabold text-[#C2185B] uppercase tracking-wider">
+                  Pan-India Flight &amp; Advisory Scope
+                </p>
+                <p className="mt-1.5 text-sm text-[#5B3A47] leading-relaxed">
+                  From metro FBOs and short regional airstrips to Himalayan temple helipads and hospital transfer corridors, one New Delhi desk coordinates your complete mission.
+                </p>
+              </div>
+              <ul className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
+                {AIRLOGIC_CAPABILITIES.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-xs sm:text-sm font-medium text-[#3A0A1E]"
+                  >
+                    <Check
+                      className="w-4 h-4 text-[#C2185B] shrink-0 mt-0.5"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
@@ -586,7 +1029,6 @@ export function AboutUsPage({ onNavigateHome }: AboutUsPageProps) {
                     </div>
                   </div>
 
-                  {/* Subtle dashed ticket perforation divider */}
                   <div
                     className="my-4 border-t border-dashed border-[#C2185B]/25"
                     aria-hidden="true"
@@ -615,7 +1057,7 @@ export function AboutUsPage({ onNavigateHome }: AboutUsPageProps) {
         </div>
       </section>
 
-      {/* BLOCK 4: Creative "Our Promise" — 3 High-Contrast Aviation Commitment Cards */}
+      {/* BLOCK 4: Our Promise — 3 High-Contrast Aviation Commitment Cards */}
       <section className="py-14 sm:py-20 bg-[#FFF6EC]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
@@ -717,7 +1159,6 @@ export function AboutUsPage({ onNavigateHome }: AboutUsPageProps) {
             </p>
           </div>
 
-          {/* Creative Asymmetric 6-Col Grid: 2 Wide Cards on Top, 3 Cards Below */}
           <div className="mt-10 grid grid-cols-1 md:grid-cols-6 gap-5">
             {WHY_CHOOSE_US.map((item, idx) => {
               const isTopWide = idx < 2;
@@ -870,7 +1311,7 @@ export function AboutUsPage({ onNavigateHome }: AboutUsPageProps) {
         </div>
       </section>
 
-      {/* BLOCK 8: Team — 3 Creative Cabin-Window Placeholder Cards (Zero Invented Bios) */}
+      {/* BLOCK 8: Team — 3 Cabin-Window Placeholder Cards (Zero Invented Bios) */}
       <section className="py-14 sm:py-20 bg-[#FFF6EC]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -891,7 +1332,6 @@ export function AboutUsPage({ onNavigateHome }: AboutUsPageProps) {
                 key={member.id}
                 className="group rounded-3xl bg-white border border-[#F0D6E0] p-6 flex flex-col items-center text-center hover:-translate-y-1 hover:border-[#C2185B]/45 hover:shadow-xl transition-all duration-300"
               >
-                {/* Cabin-Window Portrait Frame Placeholder */}
                 <div className="relative w-36 h-44 rounded-[999px] p-1.5 bg-gradient-to-b from-[#F2B72A]/60 via-[#C2185B]/50 to-[#3A0A1E]/40">
                   <div className="w-full h-full rounded-[999px] bg-[#3A0A1E] flex flex-col items-center justify-center p-4 text-[#F0C5D6]">
                     <UserRound
@@ -922,7 +1362,7 @@ export function AboutUsPage({ onNavigateHome }: AboutUsPageProps) {
         </div>
       </section>
 
-      {/* BLOCK 9: Google Rating Badge (Placeholder) + Creative Asymmetric Gallery Slots */}
+      {/* BLOCK 9: Google Rating Badge (Placeholder) + Gallery Slots */}
       <section className="py-14 sm:py-20 bg-[#F9E8EF] border-y border-[#F0D6E0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
@@ -975,18 +1415,11 @@ export function AboutUsPage({ onNavigateHome }: AboutUsPageProps) {
             </div>
           </div>
 
-          {/* Asymmetric 12-Col Gallery Mosaic (1 Featured + 3 Balanced Slots) */}
           <div className="mt-10 grid grid-cols-1 md:grid-cols-12 gap-5">
-            {ABOUT_GALLERY_SLOTS.map((item, idx) => (
+            {ABOUT_GALLERY_SLOTS.map((item) => (
               <figure
                 key={item.slot}
-                className={`group relative rounded-3xl overflow-hidden border border-[#F0D6E0] bg-[#3A0A1E] shadow-xs ${
-                  idx === 0
-                    ? 'md:col-span-6 aspect-[16/10]'
-                    : idx === 1
-                    ? 'md:col-span-6 aspect-[16/10]'
-                    : 'md:col-span-6 aspect-[16/10]'
-                }`}
+                className="group relative md:col-span-6 aspect-[16/10] rounded-3xl overflow-hidden border border-[#F0D6E0] bg-[#3A0A1E] shadow-xs"
               >
                 <RealPhoto
                   src={item.src}
@@ -1007,315 +1440,47 @@ export function AboutUsPage({ onNavigateHome }: AboutUsPageProps) {
         </div>
       </section>
 
-      {/* BLOCK 10: Dark CTA Banner with Boarding-Pass Enquiry Form + WhatsApp & Call Buttons */}
-      <section
-        id="about-enquiry-form"
-        className="scroll-mt-24 py-14 sm:py-22 bg-[#FFF6EC]"
-      >
+      {/* BLOCK 10: Dark CTA Banner with WhatsApp & Call Buttons */}
+      <section className="py-14 sm:py-20 bg-[#FFF6EC]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative rounded-3xl airlogic-plum-stage text-[#FFF6EC] p-6 sm:p-10 lg:p-12 overflow-hidden border border-[#6B0D32] shadow-2xl">
+          <div className="relative rounded-3xl airlogic-plum-stage text-[#FFF6EC] px-6 py-10 sm:px-12 sm:py-14 overflow-hidden border border-[#6B0D32] shadow-2xl">
             <div
               className="absolute inset-0 airlogic-hud-grid opacity-30 pointer-events-none"
               aria-hidden="true"
             />
-
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-              {/* Left: Dark CTA Banner Copy + Instant WhatsApp & Call Buttons */}
-              <div className="lg:col-span-5 space-y-6">
-                <div>
-                  <div className="inline-block -skew-x-12 bg-[#C2185B] px-3.5 py-1">
-                    <span className="block skew-x-12 text-xs font-extrabold tracking-widest text-[#FFF6EC] uppercase">
-                      24/7 Flight Desk
-                    </span>
-                  </div>
-                  <h2 className="mt-4 font-display-caps text-3xl sm:text-5xl text-white leading-[1.04]">
-                    Tell us your route. Get one clear written quote.
-                  </h2>
-                  <p className="mt-3 text-sm sm:text-base text-[#F9E8EF] leading-relaxed">
-                    Fill the quick boarding-pass form beside this—or reach our New Delhi team right now on WhatsApp or phone. For helicopter charters,{' '}
-                    {BRAND.helicopterNotice.toLowerCase()}
-                  </p>
-                </div>
-
-                <div className="flex flex-col sm:flex-row lg:flex-col gap-3">
-                  <a
-                    href={defaultWaUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 min-h-[52px] px-6 py-3 rounded-xl bg-[#178545] text-white font-bold text-sm sm:text-base hover:bg-[#136E39] transition-colors shadow-lg whitespace-nowrap"
-                  >
-                    <MessageCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
-                    <span>WhatsApp {BRAND.whatsappDisplay}</span>
-                  </a>
-                  <a
-                    href={BRAND.phoneHref}
-                    className="inline-flex items-center justify-center gap-2 min-h-[52px] px-6 py-3 rounded-xl bg-[#F2B72A] text-[#3A0A1E] font-extrabold text-sm sm:text-base hover:bg-[#FFD25A] transition-colors shadow-lg whitespace-nowrap"
-                  >
-                    <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span className="tabular-nums">Call {BRAND.phoneDisplay}</span>
-                  </a>
-                </div>
-
-                <div className="pt-4 border-t border-white/15 text-xs text-[#F0C5D6] space-y-1.5">
-                  <p className="font-bold text-white">{BRAND.legalName}</p>
-                  <p>{BRAND.address}</p>
-                </div>
-              </div>
-
-              {/* Right: Creative Lightweight Boarding-Pass Enquiry Form */}
-              <div className="lg:col-span-7 rounded-3xl bg-[#FFF6EC] text-[#3A0A1E] border border-[#F0D6E0] shadow-2xl overflow-hidden">
-                {/* Boarding Pass Header Strip */}
-                <div className="bg-[#3A0A1E] text-[#FFF6EC] px-6 py-4 flex items-center justify-between gap-3 border-b border-dashed border-[#F2B72A]/45">
-                  <div className="flex items-center gap-2.5">
-                    <Plane className="w-4 h-4 text-[#F2B72A]" aria-hidden="true" />
-                    <span className="font-heading text-sm font-extrabold tracking-wide">
-                      Quick Charter &amp; Enquiry Form
-                    </span>
-                  </div>
-                  <span className="text-[11px] font-bold text-[#FFD25A] uppercase tracking-wider">
-                    Written Quote Desk
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+              <div className="max-w-2xl">
+                <div className="inline-block -skew-x-12 bg-[#C2185B] px-3.5 py-1">
+                  <span className="block skew-x-12 text-xs font-extrabold tracking-widest text-[#FFF6EC] uppercase">
+                    24/7 Flight Desk · New Delhi
                   </span>
                 </div>
+                <h2 className="mt-4 font-display-caps text-3xl sm:text-5xl text-white leading-[1.04]">
+                  Ready to plan your next flight?
+                </h2>
+                <p className="mt-3 text-sm sm:text-base text-[#F9E8EF] leading-relaxed">
+                  Message your route, date, and passengers on WhatsApp or call our New Delhi desk directly for one clear written quote. For helicopter charters,{' '}
+                  {BRAND.helicopterNotice.toLowerCase()}
+                </p>
+              </div>
 
-                <form
-                  onSubmit={handleAboutFormSubmit}
-                  noValidate
-                  className="p-5 sm:p-7 space-y-4"
+              <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch sm:items-center gap-3.5 shrink-0">
+                <a
+                  href={defaultWaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 min-h-[54px] px-7 py-3 rounded-xl bg-[#178545] text-white font-bold text-sm sm:text-base hover:bg-[#136E39] transition-colors shadow-xl shadow-black/25 whitespace-nowrap"
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label
-                        htmlFor="about-name"
-                        className="block text-xs font-extrabold text-[#3A0A1E] mb-1.5"
-                      >
-                        Your Name *
-                      </label>
-                      <input
-                        id="about-name"
-                        type="text"
-                        required
-                        placeholder="e.g. Rajesh Sharma"
-                        value={formState.name}
-                        onChange={(e) =>
-                          setFormState((prev) => ({ ...prev, name: e.target.value }))
-                        }
-                        className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white border border-[#F0D6E0] text-sm text-[#3A0A1E] placeholder:text-[#5B3A47]/60 focus:border-[#C2185B]"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="about-phone"
-                        className="block text-xs font-extrabold text-[#3A0A1E] mb-1.5"
-                      >
-                        Phone / WhatsApp *
-                      </label>
-                      <input
-                        id="about-phone"
-                        type="text"
-                        inputMode="tel"
-                        required
-                        placeholder="e.g. +91 98XXX XXXXX"
-                        value={formState.phone}
-                        onChange={(e) =>
-                          setFormState((prev) => ({ ...prev, phone: e.target.value }))
-                        }
-                        className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white border border-[#F0D6E0] text-sm text-[#3A0A1E] placeholder:text-[#5B3A47]/60 focus:border-[#C2185B] tabular-nums"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label
-                        htmlFor="about-from"
-                        className="block text-xs font-extrabold text-[#3A0A1E] mb-1.5"
-                      >
-                        From City / Airport
-                      </label>
-                      <input
-                        id="about-from"
-                        type="text"
-                        placeholder="e.g. New Delhi"
-                        value={formState.from}
-                        onChange={(e) =>
-                          setFormState((prev) => ({ ...prev, from: e.target.value }))
-                        }
-                        className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white border border-[#F0D6E0] text-sm text-[#3A0A1E] placeholder:text-[#5B3A47]/60 focus:border-[#C2185B]"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="about-to"
-                        className="block text-xs font-extrabold text-[#3A0A1E] mb-1.5"
-                      >
-                        To City / Venue / Shrine
-                      </label>
-                      <input
-                        id="about-to"
-                        type="text"
-                        placeholder="e.g. Udaipur / Chardham"
-                        value={formState.to}
-                        onChange={(e) =>
-                          setFormState((prev) => ({ ...prev, to: e.target.value }))
-                        }
-                        className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white border border-[#F0D6E0] text-sm text-[#3A0A1E] placeholder:text-[#5B3A47]/60 focus:border-[#C2185B]"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
-                      <label
-                        htmlFor="about-service"
-                        className="block text-xs font-extrabold text-[#3A0A1E] mb-1.5"
-                      >
-                        Service Type
-                      </label>
-                      <select
-                        id="about-service"
-                        value={formState.service}
-                        onChange={(e) =>
-                          setFormState((prev) => ({
-                            ...prev,
-                            service: e.target.value as ServiceOption,
-                          }))
-                        }
-                        className="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-white border border-[#F0D6E0] text-sm text-[#3A0A1E] focus:border-[#C2185B]"
-                      >
-                        {SERVICE_OPTIONS.map((opt) => (
-                          <option key={opt} value={opt}>
-                            {opt}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="about-date"
-                        className="block text-xs font-extrabold text-[#3A0A1E] mb-1.5"
-                      >
-                        <span className="inline-flex items-center gap-1">
-                          <Calendar className="w-3.5 h-3.5 text-[#C2185B]" aria-hidden="true" />
-                          <span>Travel Date</span>
-                        </span>
-                      </label>
-                      <input
-                        id="about-date"
-                        type="date"
-                        value={formState.date}
-                        onChange={(e) =>
-                          setFormState((prev) => ({ ...prev, date: e.target.value }))
-                        }
-                        className="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-white border border-[#F0D6E0] text-sm text-[#3A0A1E] focus:border-[#C2185B] tabular-nums"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="about-passengers"
-                        className="block text-xs font-extrabold text-[#3A0A1E] mb-1.5"
-                      >
-                        <span className="inline-flex items-center gap-1">
-                          <Users className="w-3.5 h-3.5 text-[#C2185B]" aria-hidden="true" />
-                          <span>Passengers</span>
-                        </span>
-                      </label>
-                      <input
-                        id="about-passengers"
-                        type="number"
-                        min={1}
-                        max={50}
-                        value={formState.passengers}
-                        onChange={(e) =>
-                          setFormState((prev) => ({
-                            ...prev,
-                            passengers: e.target.value,
-                          }))
-                        }
-                        className="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-white border border-[#F0D6E0] text-sm text-[#3A0A1E] focus:border-[#C2185B] tabular-nums"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="about-notes"
-                      className="block text-xs font-extrabold text-[#3A0A1E] mb-1.5"
-                    >
-                      Trip Details (Optional)
-                    </label>
-                    <textarea
-                      id="about-notes"
-                      rows={2}
-                      placeholder="Same-day return, wedding entry, patient transfer, or aircraft leasing requirement..."
-                      value={formState.notes}
-                      onChange={(e) =>
-                        setFormState((prev) => ({ ...prev, notes: e.target.value }))
-                      }
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#F0D6E0] text-sm text-[#3A0A1E] placeholder:text-[#5B3A47]/60 focus:border-[#C2185B] resize-none"
-                    />
-                  </div>
-
-                  {formError && (
-                    <p
-                      role="alert"
-                      className="text-xs font-bold text-[#C2185B] bg-[#F9E8EF] border border-[#C2185B]/30 rounded-xl px-3.5 py-2.5"
-                    >
-                      {formError}
-                    </p>
-                  )}
-
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                    <p className="text-xs text-[#5B3A47]">
-                      Opens WhatsApp pre-filled with your trip for a written quote.
-                    </p>
-                    <button
-                      type="submit"
-                      className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-[#C2185B] text-white text-sm font-extrabold hover:bg-[#3A0A1E] transition-colors shadow-md cursor-pointer whitespace-nowrap"
-                    >
-                      <MessageCircle className="w-4 h-4 text-[#FFD25A]" aria-hidden="true" />
-                      <span>Send Enquiry on WhatsApp</span>
-                    </button>
-                  </div>
-
-                  {/* Inline Confirmation Preview (accessible fallback if popup blocked) */}
-                  {submittedUrl && (
-                    <div className="mt-3 rounded-2xl bg-[#F9E8EF] border border-[#C2185B]/30 p-4 space-y-2.5">
-                      <div className="flex items-center gap-2 text-xs font-extrabold text-[#3A0A1E]">
-                        <CheckCircle2
-                          className="w-4 h-4 text-[#178545] shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>Enquiry prepared for Airlogic WhatsApp Desk</span>
-                      </div>
-                      <p className="text-xs text-[#5B3A47] break-words leading-relaxed">
-                        {submittedText}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <a
-                          href={submittedUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[#178545] text-white text-xs font-bold hover:bg-[#136E39] transition-colors"
-                        >
-                          <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Open WhatsApp</span>
-                        </a>
-                        <button
-                          type="button"
-                          onClick={handleCopyBrief}
-                          className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-white border border-[#F0D6E0] text-[#3A0A1E] text-xs font-bold hover:bg-[#FFF6EC] transition-colors cursor-pointer"
-                        >
-                          <Copy className="w-3.5 h-3.5 text-[#C2185B]" aria-hidden="true" />
-                          <span>{copied ? 'Copied!' : 'Copy Details'}</span>
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </form>
+                  <MessageCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  <span>WhatsApp {BRAND.whatsappDisplay}</span>
+                </a>
+                <a
+                  href={BRAND.phoneHref}
+                  className="inline-flex items-center justify-center gap-2 min-h-[54px] px-7 py-3 rounded-xl bg-[#F2B72A] text-[#3A0A1E] font-extrabold text-sm sm:text-base hover:bg-[#FFD25A] transition-colors shadow-xl shadow-black/25 whitespace-nowrap"
+                >
+                  <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span className="tabular-nums">Call {BRAND.phoneDisplay}</span>
+                </a>
               </div>
             </div>
           </div>
